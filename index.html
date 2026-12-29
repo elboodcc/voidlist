@@ -613,10 +613,35 @@
       }) || null;
     }
 
-    function drawBoard(el, g, { selected=null, last=null, arrow=null, hints=[], hiddenMap=null, onClick=null }={}) {
+    const boardArrows = new WeakMap();
+    let rightDrag = null;
+
+    function getBoardArrows(el) {
+      if (!boardArrows.has(el)) boardArrows.set(el, []);
+      return boardArrows.get(el);
+    }
+
+    function renderArrowSvg(svg, arrows) {
+      if (!arrows.length) { svg.innerHTML = ''; return; }
+      const defs = `<defs><marker id="arr" markerWidth="3.2" markerHeight="3.2" refX="2.1" refY="1.6" orient="auto"><path d="M0,0 L3.2,1.6 L0,3.2 Z" fill="rgba(255,170,0,0.88)"/></marker></defs>`;
+      const lines = arrows.map(a => {
+        const dx = a.to.c - a.from.c, dy = a.to.r - a.from.r;
+        const len = Math.hypot(dx, dy) || 1;
+        const x1 = a.from.c * 100 + 50;
+        const y1 = a.from.r * 100 + 50;
+        const x2 = a.to.c * 100 + 50 - (dx / len) * 26;
+        const y2 = a.to.r * 100 + 50 - (dy / len) * 26;
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,170,0,0.88)" stroke-width="13" stroke-linecap="round" marker-end="url(#arr)"/>`;
+      }).join('');
+      svg.innerHTML = defs + lines;
+    }
+
+    function drawBoard(el, g, { selected=null, last=null, hints=[], hiddenMap=null, onClick=null }={}) {
       el.innerHTML = `<div class="board"></div><svg class="arrow-layer" viewBox="0 0 800 800"></svg>`;
       const bEl = el.querySelector('.board');
       const svg = el.querySelector('.arrow-layer');
+      el.oncontextmenu = e => e.preventDefault();
+
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         const sq = document.createElement('div');
         sq.className = `sq ${(r+c)%2===0 ? 'light':'dark'}`;
@@ -628,14 +653,34 @@
         const hidden = hiddenMap && hiddenMap[r]?.[c];
         if (p && !hidden) sq.innerHTML += `<div class="piece"><img src="${PIECE_IMG[p.color+p.type.toUpperCase()]}" alt="" /></div>`;
         if (hints.some(h => h.r===r && h.c===c)) sq.innerHTML += `<div class="${p ? 'ring':'dot'}"></div>`;
-        if (onClick) sq.onclick = () => onClick(r, c);
+
+        sq.onmousedown = e => {
+          if (e.button === 2) {
+            e.preventDefault();
+            rightDrag = { el, svg, from: { r, c } };
+          } else if (e.button === 0) {
+            const arrs = getBoardArrows(el);
+            if (arrs.length) { arrs.length = 0; renderArrowSvg(svg, arrs); }
+          }
+        };
+        sq.onmouseup = e => {
+          if (e.button === 2 && rightDrag && rightDrag.el === el) {
+            const from = rightDrag.from;
+            const to = { r, c };
+            rightDrag = null;
+            if (from.r !== to.r || from.c !== to.c) {
+              const arrs = getBoardArrows(el);
+              const idx = arrs.findIndex(a => a.from.r===from.r && a.from.c===from.c && a.to.r===to.r && a.to.c===to.c);
+              if (idx >= 0) arrs.splice(idx, 1);
+              else arrs.push({ from, to });
+              renderArrowSvg(svg, arrs);
+            }
+          }
+        };
+        if (onClick) sq.onclick = e => { if (e.button === 0) onClick(r, c); };
         bEl.appendChild(sq);
       }
-      if (isValidUci(arrow)) {
-        const f = sqToCoord(arrow.slice(0,2)), t = sqToCoord(arrow.slice(2,4));
-        svg.innerHTML = `<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="rgba(255,170,0,0.88)"/></marker></defs>
-          <line x1="${f.c*100+50}" y1="${f.r*100+50}" x2="${t.c*100+50}" y2="${t.r*100+50}" stroke="rgba(255,170,0,0.88)" stroke-width="18" stroke-linecap="round" marker-end="url(#arr)"/>`;
-      }
+      renderArrowSvg(svg, getBoardArrows(el));
     }
 
     function loadState() {
@@ -742,9 +787,8 @@
       document.getElementById('opIdea').textContent = op.idea;
       document.getElementById('opPopular').textContent = op.popular;
       document.getElementById('opCounter').textContent = op.counter;
-      const nextUci = !opDrill ? op.moves[opPly] : null;
       drawBoard(document.getElementById('openingBoardWrap'), opGame, {
-        selected: opSel, last: opLast, arrow: nextUci,
+        selected: opSel, last: opLast,
         onClick: (r, c) => {
           if (!opDrill) return;
           const expected = op.moves[opPly]; if (!expected) return;
@@ -873,8 +917,7 @@
         if (!m) break;
         g = applyMove(g, m); last = { from: m.from, to: m.to };
       }
-      const nextUci = rpParsed[rpPly]?.uci || null;
-      drawBoard(document.getElementById('replayBoardWrap'), g, { last, arrow: nextUci });
+      drawBoard(document.getElementById('replayBoardWrap'), g, { last });
       document.getElementById('rpMoveCounter').textContent = `Jugada ${rpPly} / ${rpParsed.length}`;
       document.getElementById('rpProgress').style.width = `${rpParsed.length ? (rpPly/rpParsed.length)*100 : 0}%`;
       const list = document.getElementById('rpMoveList'); list.innerHTML = '';
