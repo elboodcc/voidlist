@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeftChess — Base v1</title>
+  <title>LeftChess v2 — Aperturas, Puzzles y Recreación</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -13,21 +13,22 @@
       --sq-select: rgba(255, 255, 51, 0.55);
       --sq-last: rgba(155, 199, 0, 0.42);
     }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #161512;
-      color: #e7e5e4;
-    }
-    .board {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
+    body { font-family: 'Inter', sans-serif; background: #161512; color: #e7e5e4; }
+    .board-wrap {
+      position: relative;
       aspect-ratio: 1 / 1;
       width: 100%;
       max-width: 520px;
       border-radius: 6px;
       overflow: hidden;
       box-shadow: 0 12px 32px rgba(0,0,0,.55);
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      height: 100%;
     }
     .sq {
       position: relative;
@@ -39,91 +40,41 @@
     }
     .sq.light { background: var(--sq-light); color: var(--sq-dark); }
     .sq.dark  { background: var(--sq-dark);  color: var(--sq-light); }
-    .sq.last::after {
-      content: "";
-      position: inset(0);
-      position: absolute;
-      inset: 0;
-      background: var(--sq-last);
-      pointer-events: none;
-    }
-    .sq.selected::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--sq-select);
-      pointer-events: none;
-      z-index: 1;
-    }
-    .coord {
-      position: absolute;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1;
-      pointer-events: none;
-      z-index: 2;
-    }
+    .sq.last::after { content: ""; position: absolute; inset: 0; background: var(--sq-last); pointer-events: none; }
+    .sq.selected::before { content: ""; position: absolute; inset: 0; background: var(--sq-select); pointer-events: none; z-index: 1; }
+    .coord { position: absolute; font-size: 11px; font-weight: 800; line-height: 1; pointer-events: none; z-index: 2; }
     .coord.rank { top: 3px; left: 4px; }
     .coord.file { bottom: 2px; right: 4px; }
-    .piece {
-      position: relative;
-      z-index: 3;
-      width: 88%;
-      height: 88%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .piece img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      pointer-events: none;
-      filter: drop-shadow(0 1px 1px rgba(0,0,0,.25));
-    }
-    .dot {
-      position: relative;
-      z-index: 4;
-      width: 28%;
-      height: 28%;
-      border-radius: 9999px;
-      background: rgba(20, 20, 20, 0.24);
-      pointer-events: none;
-    }
-    .ring {
-      position: absolute;
-      inset: 8%;
-      border-radius: 9999px;
-      border: 5px solid rgba(20, 20, 20, 0.26);
-      pointer-events: none;
-      z-index: 4;
-    }
+    .piece { position: relative; z-index: 3; width: 88%; height: 88%; display: flex; align-items: center; justify-content: center; transition: transform .22s ease; }
+    .piece img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+    .dot { position: relative; z-index: 4; width: 28%; height: 28%; border-radius: 9999px; background: rgba(20, 20, 20, 0.24); pointer-events: none; }
+    .ring { position: absolute; inset: 8%; border-radius: 9999px; border: 5px solid rgba(20, 20, 20, 0.26); pointer-events: none; z-index: 4; }
+    .arrow-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
   </style>
 </head>
 <body class="min-h-screen p-4 sm:p-6">
-  <div class="max-w-6xl mx-auto space-y-6">
-    <!-- Barra superior -->
+  <div class="max-w-7xl mx-auto space-y-5">
+    <!-- HEADER -->
     <header class="flex flex-wrap items-center justify-between gap-3 bg-[#262421] border border-[#3a3732] rounded-xl px-4 py-3">
       <button onclick="go('home')" class="flex items-center gap-2.5 text-left">
         <span class="text-2xl">♟</span>
         <div>
-          <div class="font-black tracking-tight text-white leading-none">LeftChess</div>
-          <div class="text-[11px] text-stone-400">Base v1 • Puzzles y Aperturas</div>
+          <div class="font-black text-white leading-none">LeftChess v2</div>
+          <div class="text-[11px] text-stone-400">Aperturas • Puzzles Lichess-style • Recrear partida</div>
         </div>
       </button>
 
-      <div class="flex flex-wrap items-center gap-2 text-xs">
+      <nav class="flex flex-wrap gap-1.5 text-xs">
         <button onclick="go('home')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="home">Inicio</button>
-        <button onclick="go('puzzles')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="puzzles">Puzzles</button>
         <button onclick="go('openings')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="openings">Aperturas</button>
+        <button onclick="go('puzzles')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="puzzles">Puzzles</button>
+        <button onclick="go('replay')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="replay">Recrear partida</button>
         <button onclick="go('account')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="account">Cuenta</button>
-      </div>
+      </nav>
 
-      <div class="flex items-center gap-3">
-        <div class="text-right">
-          <div id="hdrName" class="text-xs font-extrabold text-white">Invitado</div>
-          <div id="hdrElo" class="text-[11px] font-bold text-[#81b64c]">ELO 800</div>
-        </div>
+      <div class="text-right">
+        <div id="hdrName" class="text-xs font-extrabold text-white">Invitado</div>
+        <div id="hdrElo" class="text-[11px] font-bold text-[#81b64c]">ELO 800</div>
       </div>
     </header>
 
@@ -132,493 +83,587 @@
       <div class="lg:col-span-7 bg-[#262421] border border-[#3a3732] rounded-xl p-6 space-y-5">
         <div>
           <h1 class="text-2xl font-black text-white">¿Qué quieres hacer hoy?</h1>
-          <p class="text-sm text-stone-400 mt-1">Empieza por lo importante: táctica y aperturas. El online viene después.</p>
+          <p class="text-sm text-stone-400 mt-1">Todo en diseño clásico Chess.com, sin neones.</p>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <button onclick="go('puzzles')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] transition space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-[#81b64c]">Táctica</div>
-            <div class="text-lg font-black text-white">Puzzles de prueba</div>
-            <p class="text-xs text-stone-400">Resuelve mates y tácticas para subir tu ELO.</p>
+          <button onclick="go('openings')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] space-y-1.5">
+            <div class="text-xs font-black uppercase text-amber-400">Repertorio + Bot</div>
+            <div class="text-lg font-black text-white">Aperturas por color y ELO</div>
+            <p class="text-xs text-stone-400">Recomendación, contrataques, flechas y práctica guiada.</p>
           </button>
-
-          <button onclick="go('openings')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] transition space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-amber-400">Repertorio</div>
-            <div class="text-lg font-black text-white">Aprender aperturas</div>
-            <p class="text-xs text-stone-400">Líneas guiadas paso a paso sobre tablero real.</p>
+          <button onclick="go('puzzles')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] space-y-1.5">
+            <div class="text-xs font-black uppercase text-[#81b64c]">Táctica</div>
+            <div class="text-lg font-black text-white">Puzzles por ELO</div>
+            <p class="text-xs text-stone-400">Filtra rangos como Lichess o usa tu ELO actual.</p>
           </button>
-
-          <button onclick="go('account')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] transition space-y-2 sm:col-span-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black uppercase tracking-wider text-sky-400">Perfil y guardado</span>
-              <span id="homeAccountStatus" class="text-xs text-stone-400">Local</span>
-            </div>
-            <div class="text-lg font-black text-white">Crear o editar cuenta</div>
-            <p class="text-xs text-stone-400">Guarda tu apodo, ELO inicial, racha y respaldo JSON.</p>
+          <button onclick="go('replay')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] space-y-1.5">
+            <div class="text-xs font-black uppercase text-sky-400">Torneo / Revisión</div>
+            <div class="text-lg font-black text-white">Recrear partida</div>
+            <p class="text-xs text-stone-400">Foto, acomodo cronometrado y avance con flechas.</p>
+          </button>
+          <button onclick="go('account')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] space-y-1.5">
+            <div class="text-xs font-black uppercase text-stone-300">Perfil</div>
+            <div class="text-lg font-black text-white">Cuenta y respaldo</div>
+            <p class="text-xs text-stone-400">Guarda tu ELO, racha y exporta/importa JSON.</p>
           </button>
         </div>
       </div>
 
       <div class="lg:col-span-5 bg-[#262421] border border-[#3a3732] rounded-xl p-6 space-y-4">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-black uppercase tracking-wider text-stone-400">Tu estado</span>
+          <span class="text-xs font-black uppercase text-stone-400">Tu estado</span>
           <span id="homeStreak" class="text-xs font-bold text-amber-400">Racha: 0</span>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-[#1c1a17] border border-[#35322d] rounded-lg p-3.5">
             <div class="text-[11px] text-stone-400">ELO General</div>
-            <div id="homeElo" class="text-2xl font-black text-white mt-0.5">800</div>
+            <div id="homeElo" class="text-2xl font-black text-white">800</div>
           </div>
           <div class="bg-[#1c1a17] border border-[#35322d] rounded-lg p-3.5">
             <div class="text-[11px] text-stone-400">ELO Puzzles</div>
-            <div id="homePuzzleElo" class="text-2xl font-black text-[#81b64c] mt-0.5">800</div>
+            <div id="homePuzzleElo" class="text-2xl font-black text-[#81b64c]">800</div>
           </div>
         </div>
-        <div id="homeBoardPreview" class="board"></div>
-      </div>
-    </section>
-
-    <!-- PUZZLES -->
-    <section id="view-puzzles" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-7 flex flex-col items-center gap-3">
-        <div id="puzzleBoard" class="board"></div>
-      </div>
-      <div class="lg:col-span-5 bg-[#262421] border border-[#3a3732] rounded-xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <span id="puzzleTag" class="text-xs font-black uppercase text-[#81b64c]">Puzzle 1/3</span>
-          <span id="puzzleRating" class="text-xs font-bold text-stone-300">Rating 850</span>
-        </div>
-        <h2 id="puzzleTitle" class="text-xl font-black text-white">Mate en 1</h2>
-        <p id="puzzlePrompt" class="text-sm text-stone-300">Juegan blancas.</p>
-        <div id="puzzleFeedback" class="text-sm font-bold px-3.5 py-2.5 rounded-lg bg-[#1c1a17] border border-[#35322d] text-stone-300">
-          Haz clic en una pieza para mover.
-        </div>
-        <div class="flex gap-2">
-          <button onclick="resetCurrentPuzzle()" class="flex-1 py-2.5 rounded-lg bg-[#383530] hover:bg-[#47433d] text-xs font-bold">Reiniciar</button>
-          <button onclick="nextPuzzle()" class="flex-1 py-2.5 rounded-lg bg-[#739552] hover:bg-[#82a85d] text-white text-xs font-black">Siguiente →</button>
-        </div>
+        <div id="homeBoardWrap" class="board-wrap"></div>
       </div>
     </section>
 
     <!-- APERTURAS -->
     <section id="view-openings" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-7 flex flex-col items-center gap-3">
-        <div id="openingBoard" class="board"></div>
+      <div class="lg:col-span-6 space-y-3">
+        <div class="flex flex-wrap items-center gap-2 bg-[#262421] border border-[#3a3732] rounded-xl p-3">
+          <span class="text-xs font-bold text-stone-400">Color:</span>
+          <button onclick="setOpeningFilter('all')" id="flt-all" class="px-2.5 py-1 rounded text-xs font-bold bg-[#739552] text-white">Todas</button>
+          <button onclick="setOpeningFilter('w')" id="flt-w" class="px-2.5 py-1 rounded text-xs font-bold bg-[#383530]">Blancas</button>
+          <button onclick="setOpeningFilter('b')" id="flt-b" class="px-2.5 py-1 rounded text-xs font-bold bg-[#383530]">Negras</button>
+          <button onclick="pickBestOpeningForElo()" class="ml-auto px-3 py-1 rounded text-xs font-black bg-amber-500 text-stone-950 hover:bg-amber-400">Mejor para mi ELO</button>
+        </div>
+        <div id="openingBoardWrap" class="board-wrap mx-auto"></div>
+        <div class="flex gap-2 max-w-[520px] mx-auto">
+          <button onclick="stepOpening(-1)" class="flex-1 py-2.5 rounded-lg bg-[#383530] hover:bg-[#47433d] text-xs font-bold">← Paso</button>
+          <button onclick="stepOpening(1)" class="flex-1 py-2.5 rounded-lg bg-[#383530] hover:bg-[#47433d] text-xs font-bold">Paso →</button>
+          <button onclick="toggleOpeningDrill()" id="drillBtn" class="flex-1 py-2.5 rounded-lg bg-[#739552] hover:bg-[#82a85d] text-white text-xs font-black">Practicar vs Bot</button>
+        </div>
       </div>
-      <div class="lg:col-span-5 bg-[#262421] border border-[#3a3732] rounded-xl p-5 space-y-4">
-        <div class="flex flex-wrap gap-2" id="openingTabs"></div>
-        <div>
-          <h2 id="openingTitle" class="text-xl font-black text-white">Apertura Italiana</h2>
-          <p id="openingNote" class="text-sm text-stone-300 mt-1"></p>
+
+      <div class="lg:col-span-6 bg-[#262421] border border-[#3a3732] rounded-xl p-5 space-y-4">
+        <div id="openingList" class="flex flex-wrap gap-1.5"></div>
+        <div class="border-t border-[#3a3732] pt-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 id="opTitle" class="text-xl font-black text-white"></h2>
+            <span id="opEloRange" class="text-xs font-bold px-2.5 py-0.5 rounded bg-[#383530] text-amber-300"></span>
+          </div>
+          <p id="opIdea" class="text-sm text-stone-300"></p>
         </div>
-        <div class="bg-[#1c1a17] border border-[#35322d] rounded-lg p-3.5">
-          <div class="text-[11px] uppercase font-bold text-stone-400">Paso actual</div>
-          <div id="openingStepText" class="text-sm font-bold text-amber-300 mt-1">0 / 0</div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-[#1c1a17] border border-[#35322d] rounded-lg p-3 space-y-1">
+            <div class="font-black uppercase text-[#81b64c]">Jugadas más repetidas</div>
+            <div id="opPopular" class="text-stone-300 leading-relaxed"></div>
+          </div>
+          <div class="bg-[#1c1a17] border border-[#35322d] rounded-lg p-3 space-y-1">
+            <div class="font-black uppercase text-rose-400">Contrataque / Respuesta</div>
+            <div id="opCounter" class="text-stone-300 leading-relaxed"></div>
+          </div>
         </div>
+
+        <div id="opDrillStatus" class="text-xs font-bold px-3.5 py-2.5 rounded-lg bg-[#1c1a17] border border-[#35322d] text-stone-300">
+          Modo teoría: usa los pasos o pulsa "Practicar vs Bot" para repetir la apertura.
+        </div>
+      </div>
+    </section>
+
+    <!-- PUZZLES -->
+    <section id="view-puzzles" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-6 flex flex-col items-center gap-3">
+        <div id="puzzleBoardWrap" class="board-wrap"></div>
+      </div>
+      <div class="lg:col-span-6 bg-[#262421] border border-[#3a3732] rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black uppercase text-[#81b64c]">Filtro ELO (estilo Lichess)</span>
+          <select id="puzzleBand" onchange="filterPuzzles()" class="bg-[#1c1a17] border border-[#3a3732] rounded-lg px-3 py-1.5 text-xs font-bold text-white">
+            <option value="auto">Adaptativo a mi ELO</option>
+            <option value="low">600 – 950</option>
+            <option value="mid">950 – 1300</option>
+            <option value="high">1300+</option>
+          </select>
+        </div>
+        <h2 id="pzTitle" class="text-xl font-black text-white"></h2>
+        <div id="pzMeta" class="text-xs text-stone-400"></div>
+        <p id="pzPrompt" class="text-sm text-stone-300"></p>
+        <div id="pzFeedback" class="text-sm font-bold px-3.5 py-2.5 rounded-lg bg-[#1c1a17] border border-[#35322d] text-stone-300"></div>
         <div class="flex gap-2">
-          <button onclick="resetOpening()" class="px-3.5 py-2.5 rounded-lg bg-[#383530] hover:bg-[#47433d] text-xs font-bold">Reiniciar</button>
-          <button onclick="prevOpeningMove()" class="flex-1 py-2.5 rounded-lg bg-[#383530] hover:bg-[#47433d] text-xs font-bold">← Atrás</button>
-          <button onclick="nextOpeningMove()" class="flex-1 py-2.5 rounded-lg bg-[#739552] hover:bg-[#82a85d] text-white text-xs font-black">Siguiente →</button>
+          <button onclick="resetPuzzle()" class="flex-1 py-2.5 rounded-lg bg-[#383530] hover:bg-[#47433d] text-xs font-bold">Reiniciar</button>
+          <button onclick="nextPuzzle()" class="flex-1 py-2.5 rounded-lg bg-[#739552] hover:bg-[#82a85d] text-white text-xs font-black">Siguiente →</button>
         </div>
+      </div>
+    </section>
+
+    <!-- RECREAR PARTIDA -->
+    <section id="view-replay" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-6 space-y-3">
+        <div class="flex items-center justify-between bg-[#262421] border border-[#3a3732] rounded-xl px-4 py-3">
+          <div>
+            <div id="rpMatchName" class="text-sm font-black text-white">Final Escolar — Partida Demo</div>
+            <div id="rpPlayers" class="text-xs text-stone-400">Blancas vs Negras</div>
+          </div>
+          <img id="rpPhotoPreview" src="" alt="" class="w-12 h-12 rounded-lg object-cover border border-[#3a3732] hidden" />
+        </div>
+
+        <div id="replayBoardWrap" class="board-wrap mx-auto"></div>
+
+        <div class="space-y-1.5 max-w-[520px] mx-auto">
+          <div class="flex justify-between text-[11px] text-stone-400">
+            <span id="rpPhaseLabel">Listo para revisar</span>
+            <span id="rpMoveCounter">Jugada 0 / 0</span>
+          </div>
+          <div class="h-2 rounded-full bg-[#262421] overflow-hidden">
+            <div id="rpProgress" class="h-full bg-[#739552] w-0 transition-all duration-150"></div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="startSetupAnimation()" class="px-3.5 py-2 rounded-lg bg-amber-500 text-stone-950 text-xs font-black">Acomodar piezas</button>
+            <button onclick="replayStep(-1)" class="flex-1 py-2 rounded-lg bg-[#383530] hover:bg-[#47433d] text-xs font-bold">← Anterior</button>
+            <button onclick="replayStep(1)" class="flex-1 py-2 rounded-lg bg-[#739552] hover:bg-[#82a85d] text-white text-xs font-black">Siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-[#262421] border border-[#3a3732] rounded-xl p-5 space-y-3">
+        <h2 class="text-lg font-black text-white">Configurar recreación de partida</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="rpNameInput" placeholder="Nombre (ej. Copa Relámpago)" class="px-3 py-2 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-xs text-white" />
+          <input id="rpPlayersInput" placeholder="Jugadores (ej. Sebas vs Bot 2200)" class="px-3 py-2 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-xs text-white" />
+          <label class="px-3 py-2 rounded-lg bg-[#383530] text-xs font-bold cursor-pointer text-center">
+            Subir foto de portada
+            <input type="file" accept="image/*" onchange="loadReplayPhoto(event)" class="hidden" />
+          </label>
+          <div class="flex items-center gap-2 bg-[#1c1a17] border border-[#3a3732] rounded-lg px-3">
+            <span class="text-[11px] text-stone-400">Acomodo (s):</span>
+            <input id="rpSetupSec" type="number" min="1" max="15" value="3" class="w-14 bg-transparent text-xs font-bold text-white outline-none" />
+          </div>
+        </div>
+        <textarea id="rpMovesInput" rows="4" placeholder="Jugadas UCI separadas por espacio (ej: e2e4 e7e5 g1f3 b8c6 f1c4 f8c5)" class="w-full p-3 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-xs text-white font-mono"></textarea>
+        <button onclick="applyReplayConfig()" class="w-full py-2.5 rounded-lg bg-[#739552] hover:bg-[#82a85d] text-white text-xs font-black">Cargar partida</button>
+        <div id="rpMoveList" class="flex flex-wrap gap-1.5 pt-1"></div>
       </div>
     </section>
 
     <!-- CUENTA -->
-    <section id="view-account" class="hidden max-w-2xl mx-auto bg-[#262421] border border-[#3a3732] rounded-xl p-6 space-y-5">
-      <div>
-        <h2 class="text-2xl font-black text-white">Crear o editar cuenta</h2>
-        <p class="text-sm text-stone-400">Se guarda en tu navegador. También puedes exportar/importar un JSON.</p>
-      </div>
-
+    <section id="view-account" class="hidden max-w-2xl mx-auto bg-[#262421] border border-[#3a3732] rounded-xl p-6 space-y-4">
+      <h2 class="text-2xl font-black text-white">Cuenta y guardado</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="space-y-1">
-          <label class="text-xs font-bold text-stone-400">Apodo</label>
-          <input id="accUsername" type="text" maxlength="20" class="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-sm text-white outline-none" />
+        <div>
+          <label class="text-xs text-stone-400">Apodo</label>
+          <input id="accUsername" class="w-full mt-1 px-3 py-2 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-sm text-white" />
         </div>
-        <div class="space-y-1">
-          <label class="text-xs font-bold text-stone-400">ELO inicial / actual</label>
-          <input id="accElo" type="number" min="200" max="2800" step="25" class="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-sm text-white outline-none" />
-        </div>
-        <div class="sm:col-span-2 space-y-1">
-          <label class="text-xs font-bold text-stone-400">Correo (opcional, etiqueta de perfil)</label>
-          <input id="accEmail" type="email" placeholder="tu@correo.com" class="w-full px-3.5 py-2.5 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-sm text-white outline-none" />
+        <div>
+          <label class="text-xs text-stone-400">ELO</label>
+          <input id="accElo" type="number" min="200" max="2800" step="25" class="w-full mt-1 px-3 py-2 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-sm text-white" />
         </div>
       </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+      <div class="flex flex-wrap justify-between gap-2">
         <div class="flex gap-2">
-          <button onclick="exportAccount()" class="px-3.5 py-2 rounded-lg bg-[#383530] hover:bg-[#47433d] text-xs font-bold">Exportar JSON</button>
-          <label class="px-3.5 py-2 rounded-lg bg-[#383530] hover:bg-[#47433d] text-xs font-bold cursor-pointer">
-            Importar JSON
-            <input type="file" accept="application/json" onchange="importAccount(event)" class="hidden" />
+          <button onclick="exportData()" class="px-3 py-2 rounded-lg bg-[#383530] text-xs font-bold">Exportar JSON</button>
+          <label class="px-3 py-2 rounded-lg bg-[#383530] text-xs font-bold cursor-pointer">
+            Importar JSON <input type="file" accept="application/json" onchange="importData(event)" class="hidden" />
           </label>
         </div>
-        <button onclick="saveAccount()" class="px-5 py-2.5 rounded-lg bg-[#739552] hover:bg-[#82a85d] text-white text-sm font-black">Guardar cambios</button>
+        <button onclick="saveAccount()" class="px-5 py-2 rounded-lg bg-[#739552] text-white text-xs font-black">Guardar</button>
       </div>
-      <div id="accMsg" class="text-xs font-bold text-[#81b64c] hidden">Guardado.</div>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = 'leftchess_base_v1';
+    const KEY = 'leftchess_v2_state';
     const FILES = 'abcdefgh';
-
-    // Piezas estilo Chess.com (cburnett SVG vía Wikimedia con fallback de texto si no hay red)
-    const PIECE_IMG = {
-      wK: 'https://upload.wikimedia.org/wikipedia/commons/4/42/Chess_klt45.svg',
-      wQ: 'https://upload.wikimedia.org/wikipedia/commons/1/15/Chess_qlt45.svg',
-      wR: 'https://upload.wikimedia.org/wikipedia/commons/7/72/Chess_rlt45.svg',
-      wB: 'https://upload.wikimedia.org/wikipedia/commons/b/b1/Chess_blt45.svg',
-      wN: 'https://upload.wikimedia.org/wikipedia/commons/7/70/Chess_nlt45.svg',
-      wP: 'https://upload.wikimedia.org/wikipedia/commons/4/45/Chess_plt45.svg',
-      bK: 'https://upload.wikimedia.org/wikipedia/commons/f/f0/Chess_kdt45.svg',
-      bQ: 'https://upload.wikimedia.org/wikipedia/commons/4/47/Chess_qdt45.svg',
-      bR: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Chess_rdt45.svg',
-      bB: 'https://upload.wikimedia.org/wikipedia/commons/9/98/Chess_bdt45.svg',
-      bN: 'https://upload.wikimedia.org/wikipedia/commons/e/ef/Chess_ndt45.svg',
-      bP: 'https://upload.wikimedia.org/wikipedia/commons/c/c7/Chess_pdt45.svg',
-    };
-    const PIECE_GLYPH = {
-      wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙',
-      bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟'
-    };
-
     const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-
-    const PUZZLES = [
-      {
-        title: 'Mate del pastor / Dama en f7',
-        rating: 800,
-        prompt: 'Juegan blancas. Da mate en 1 golpeando f7.',
-        fen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4',
-        solution: ['h5f7']
-      },
-      {
-        title: 'Tenedor de caballo',
-        rating: 950,
-        prompt: 'Juegan blancas. Ataca rey y torre a la vez.',
-        fen: '4k3/8/8/3N4/8/8/4r3/4K3 w - - 0 1',
-        solution: ['d5c7']
-      },
-      {
-        title: 'Mate en el pasillo',
-        rating: 1050,
-        prompt: 'Juegan blancas. Remata en la última fila.',
-        fen: '6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1',
-        solution: ['d1d8']
-      }
-    ];
+    const PIECE_IMG = {
+      wK:'https://upload.wikimedia.org/wikipedia/commons/4/42/Chess_klt45.svg',
+      wQ:'https://upload.wikimedia.org/wikipedia/commons/1/15/Chess_qlt45.svg',
+      wR:'https://upload.wikimedia.org/wikipedia/commons/7/72/Chess_rlt45.svg',
+      wB:'https://upload.wikimedia.org/wikipedia/commons/b/b1/Chess_blt45.svg',
+      wN:'https://upload.wikimedia.org/wikipedia/commons/7/70/Chess_nlt45.svg',
+      wP:'https://upload.wikimedia.org/wikipedia/commons/4/45/Chess_plt45.svg',
+      bK:'https://upload.wikimedia.org/wikipedia/commons/f/f0/Chess_kdt45.svg',
+      bQ:'https://upload.wikimedia.org/wikipedia/commons/4/47/Chess_qdt45.svg',
+      bR:'https://upload.wikimedia.org/wikipedia/commons/f/ff/Chess_rdt45.svg',
+      bB:'https://upload.wikimedia.org/wikipedia/commons/9/98/Chess_bdt45.svg',
+      bN:'https://upload.wikimedia.org/wikipedia/commons/e/ef/Chess_ndt45.svg',
+      bP:'https://upload.wikimedia.org/wikipedia/commons/c/c7/Chess_pdt45.svg',
+    };
 
     const OPENINGS = [
-      {
-        id: 'italian',
-        name: 'Italiana',
-        note: 'Controla el centro y desarrolla el alfil hacia c4 apuntando a f7.',
-        moves: ['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5']
-      },
-      {
-        id: 'ruy',
-        name: 'Ruy López',
-        note: 'Presión clásica sobre el caballo de c6 desde el tercer movimiento.',
-        moves: ['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6']
-      },
-      {
-        id: 'sicilian',
-        name: 'Siciliana',
-        note: 'Respuesta asimétrica y dinámica de negras contra 1.e4.',
-        moves: ['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4']
-      }
+      { id:'italian', color:'w', name:'Italiana', minElo:600, maxElo:1400, idea:'Control central rápido y presión sobre f7.', popular:'1.e4 e5 2.Cf3 Cc6 3.Ac4 Ac5', counter:'3...Cf6 (Dos Caballos) o 3...Ae7', moves:['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5'] },
+      { id:'london', color:'w', name:'Sistema Londres', minElo:600, maxElo:1500, idea:'Estructura sólida con Af4, e3 y Cd2 sin memorizar líneas locas.', popular:'1.d4 d5 2.Af4 Cf6 3.e3 c5', counter:'3...c5 con ruptura en el centro', moves:['d2d4','d7d5','c1f4','g8f6','e2e3','c7c5'] },
+      { id:'ruy', color:'w', name:'Ruy López', minElo:1100, maxElo:2400, idea:'Presión duradera sobre el caballo de c6 y juego posicional.', popular:'1.e4 e5 2.Cf3 Cc6 3.Ab5 a6', counter:'3...a6 (Morfy) o 3...Cf6 (Berlinesa)', moves:['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5a4','g8f6'] },
+      { id:'qgd', color:'w', name:'Gambito de Dama', minElo:1200, maxElo:2600, idea:'Ceder el peón c4 para dominar el centro y abrir columnas.', popular:'1.d4 d5 2.c4 e6 3.Cc3 Cf6', counter:'3...dxc4 (Aceptado) o 3...c6 (Eslava)', moves:['d2d4','d7d5','c2c4','e7e6','b1c3','g8f6'] },
+      { id:'sicilian', color:'b', name:'Siciliana', minElo:1000, maxElo:2500, idea:'Desequilibrio desde la jugada 1 para luchar por la victoria con negras.', popular:'1.e4 c5 2.Cf3 d6 3.d4 cxd4', counter:'Contraataque en columna c y contrajuego en el ala de dama', moves:['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4'] },
+      { id:'caro', color:'b', name:'Caro-Kann', minElo:700, maxElo:2200, idea:'Cadena de peones sólida y transiciones seguras a finales.', popular:'1.e4 c6 2.d4 d5 3.Cc3 dxe4', counter:'Golpear el centro con ...c5 y ...Af5', moves:['e2e4','c7c6','d2d4','d7d5','b1c3','d5e4'] },
+      { id:'french', color:'b', name:'Francesa', minElo:900, maxElo:2100, idea:'Contraataque en d5 y ruptura en c5 contra el centro blanco.', popular:'1.e4 e6 2.d4 d5 3.Cc3 Cf6', counter:'3...Ab4 (Winawer) o 3...Cf6 (Clásica)', moves:['e2e4','e7e6','d2d4','d7d5','b1c3','g8f6'] },
+      { id:'kid', color:'b', name:'India de Rey', minElo:1400, maxElo:2700, idea:'Fianchetto en g7 y ataque explosivo en el flanco de rey.', popular:'1.d4 Cf6 2.c4 g6 3.Cc3 Ag7', counter:'...e5 y avalancha ...f5-...g5', moves:['d2d4','g8f6','c2c4','g7g6','b1c3','f8g7'] }
+    ];
+
+    const PUZZLES = [
+      { band:'low', rating:800, title:'Mate en f7', prompt:'Juegan blancas. Remata en 1.', fen:'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4', sol:['h5f7'] },
+      { band:'low', rating:900, title:'Tenedor de caballo', prompt:'Ataca rey y torre.', fen:'4k3/8/8/3N4/8/8/4r3/4K3 w - - 0 1', sol:['d5c7'] },
+      { band:'mid', rating:1150, title:'Mate en el pasillo', prompt:'Golpea la última fila.', fen:'6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1', sol:['d1d8'] },
+      { band:'mid', rating:1250, title:'Clavada decisiva', prompt:'Lleva la torre a e8.', fen:'4r1k1/5ppp/8/8/8/8/8/4R1K1 w - - 0 1', sol:['e1e8'] },
+      { band:'high', rating:1500, title:'Descubierta ganadora', prompt:'Abre la columna con el caballo.', fen:'3rk3/8/8/4N3/8/8/4R3/4K3 w - - 0 1', sol:['e5c6'] }
     ];
 
     let state = {
-      account: { username: 'Invitado', elo: 800, puzzleElo: 800, streak: 0, email: '' }
+      account: { username:'Invitado', elo:800, puzzleElo:800, streak:0 },
+      replay: {
+        name: 'Final Escolar — Demo',
+        players: 'Blancas vs Negras',
+        photo: '',
+        setupSec: 3,
+        moves: ['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5','d2d3','g8f6']
+      }
     };
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed?.account) state.account = { ...state.account, ...parsed.account };
-        }
+        const raw = JSON.parse(localStorage.getItem(KEY));
+        if (raw?.account) state.account = { ...state.account, ...raw.account };
+        if (raw?.replay) state.replay = { ...state.replay, ...raw.replay };
       } catch (_) {}
     }
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
 
+    function sqToCoord(sq) { return { c: FILES.indexOf(sq[0]), r: 8 - Number(sq[1]) }; }
     function parseFen(fen) {
       const [placement, turn] = fen.split(' ');
       const board = Array.from({ length: 8 }, () => Array(8).fill(null));
-      const rows = placement.split('/');
-      for (let r = 0; r < 8; r++) {
+      placement.split('/').forEach((row, r) => {
         let c = 0;
-        for (const ch of rows[r]) {
+        for (const ch of row) {
           if (/[1-8]/.test(ch)) c += Number(ch);
-          else {
-            const color = ch === ch.toUpperCase() ? 'w' : 'b';
-            board[r][c] = { color, type: ch.toLowerCase() };
-            c++;
-          }
+          else { board[r][c] = { color: ch === ch.toUpperCase() ? 'w' : 'b', type: ch.toLowerCase() }; c++; }
         }
-      }
+      });
       return { board, turn: turn || 'w' };
     }
 
-    function sqToCoord(sq) {
-      return { c: FILES.indexOf(sq[0]), r: 8 - Number(sq[1]) };
-    }
+    function createBoardHost(container, opts = {}) {
+      container.innerHTML = `<div class="board"></div><svg class="arrow-layer" viewBox="0 0 800 800"></svg>`;
+      const boardEl = container.querySelector('.board');
+      const svg = container.querySelector('.arrow-layer');
+      const { board, selected = null, last = null, arrows = [], onClick = null, hiddenMap = null } = opts;
 
-    function renderBoard(el, board, opts = {}) {
-      const { selected = null, last = null, hints = [], onSquareClick = null } = opts;
-      el.innerHTML = '';
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
           const sq = document.createElement('div');
-          const isLight = (r + c) % 2 === 0;
-          sq.className = `sq ${isLight ? 'light' : 'dark'}`;
+          sq.className = `sq ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
           if (last && ((last.from.r === r && last.from.c === c) || (last.to.r === r && last.to.c === c))) sq.classList.add('last');
           if (selected && selected.r === r && selected.c === c) sq.classList.add('selected');
-
-          if (c === 0) {
-            const rank = document.createElement('span');
-            rank.className = 'coord rank';
-            rank.textContent = 8 - r;
-            sq.appendChild(rank);
-          }
-          if (r === 7) {
-            const file = document.createElement('span');
-            file.className = 'coord file';
-            file.textContent = FILES[c];
-            sq.appendChild(file);
-          }
+          if (c === 0) sq.insertAdjacentHTML('beforeend', `<span class="coord rank">${8 - r}</span>`);
+          if (r === 7) sq.insertAdjacentHTML('beforeend', `<span class="coord file">${FILES[c]}</span>`);
 
           const piece = board[r][c];
-          if (piece) {
+          const hidden = hiddenMap && hiddenMap[r]?.[c];
+          if (piece && !hidden) {
             const key = piece.color + piece.type.toUpperCase();
-            const wrap = document.createElement('div');
-            wrap.className = 'piece';
-            const img = document.createElement('img');
-            img.src = PIECE_IMG[key];
-            img.alt = PIECE_GLYPH[key];
-            img.onerror = () => {
-              wrap.textContent = PIECE_GLYPH[key];
-              wrap.style.fontSize = '38px';
-              wrap.style.color = piece.color === 'w' ? '#fff' : '#111';
-            };
-            wrap.appendChild(img);
-            sq.appendChild(wrap);
+            sq.innerHTML += `<div class="piece"><img src="${PIECE_IMG[key]}" alt="${key}" /></div>`;
           }
-
-          if (hints.some(h => h.r === r && h.c === c)) {
-            const mark = document.createElement('div');
-            mark.className = piece ? 'ring' : 'dot';
-            sq.appendChild(mark);
-          }
-
-          if (onSquareClick) sq.onclick = () => onSquareClick(r, c);
-          el.appendChild(sq);
+          if (onClick) sq.onclick = () => onClick(r, c);
+          boardEl.appendChild(sq);
         }
       }
+
+      svg.innerHTML = `<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="rgba(255,170,0,0.88)"/></marker></defs>`;
+      arrows.forEach(uci => {
+        if (!uci || uci.length < 4) return;
+        const f = sqToCoord(uci.slice(0,2)), t = sqToCoord(uci.slice(2,4));
+        const x1 = f.c * 100 + 50, y1 = f.r * 100 + 50, x2 = t.c * 100 + 50, y2 = t.r * 100 + 50;
+        svg.innerHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,170,0,0.88)" stroke-width="18" stroke-linecap="round" marker-end="url(#ah)"/>`;
+      });
     }
 
-    function syncHeaderAndHome() {
-      const a = state.account;
-      document.getElementById('hdrName').textContent = a.username;
-      document.getElementById('hdrElo').textContent = `ELO ${a.elo}`;
-      document.getElementById('homeElo').textContent = a.elo;
-      document.getElementById('homePuzzleElo').textContent = a.puzzleElo;
-      document.getElementById('homeStreak').textContent = `Racha: ${a.streak}`;
-      document.getElementById('homeAccountStatus').textContent = a.email ? a.email : 'Local';
-      renderBoard(document.getElementById('homeBoardPreview'), parseFen(START_FEN).board);
+    function syncHeader() {
+      document.getElementById('hdrName').textContent = state.account.username;
+      document.getElementById('hdrElo').textContent = `ELO ${state.account.elo}`;
+      document.getElementById('homeElo').textContent = state.account.elo;
+      document.getElementById('homePuzzleElo').textContent = state.account.puzzleElo;
+      document.getElementById('homeStreak').textContent = `Racha: ${state.account.streak}`;
+      createBoardHost(document.getElementById('homeBoardWrap'), { board: parseFen(START_FEN).board });
     }
 
     function go(view) {
-      for (const id of ['home', 'puzzles', 'openings', 'account']) {
+      ['home','openings','puzzles','replay','account'].forEach(id => {
         const el = document.getElementById('view-' + id);
         el.classList.toggle('hidden', id !== view);
-        el.classList.toggle('grid', id === view && (view === 'home' || view === 'puzzles' || view === 'openings'));
-      }
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        const active = b.dataset.view === view;
-        b.classList.toggle('bg-[#739552]', active);
-        b.classList.toggle('text-white', active);
+        el.classList.toggle('grid', id === view && id !== 'account');
       });
-      if (view === 'home') syncHeaderAndHome();
-      if (view === 'puzzles') loadPuzzle(puzzleIdx);
-      if (view === 'openings') initOpeningsUI();
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const on = b.dataset.view === view;
+        b.classList.toggle('bg-[#739552]', on);
+        b.classList.toggle('text-white', on);
+      });
+      syncHeader();
+      if (view === 'openings') renderOpenings();
+      if (view === 'puzzles') filterPuzzles();
+      if (view === 'replay') initReplayUI();
       if (view === 'account') {
         document.getElementById('accUsername').value = state.account.username;
         document.getElementById('accElo').value = state.account.elo;
-        document.getElementById('accEmail').value = state.account.email || '';
       }
     }
 
-    // --- PUZZLES ---
-    let puzzleIdx = 0, puzzleBoard = null, puzzleTurn = 'w', puzzleStep = 0, puzzleSel = null, puzzleLast = null, puzzleSolved = false;
+    // --- APERTURAS ---
+    let opFilter = 'all', opIdx = 0, opPly = 0, opDrill = false, opSel = null, opBoard = null, opLast = null;
 
-    function loadPuzzle(idx) {
-      puzzleIdx = (idx + PUZZLES.length) % PUZZLES.length;
-      const p = PUZZLES[puzzleIdx];
-      const parsed = parseFen(p.fen);
-      puzzleBoard = parsed.board;
-      puzzleTurn = parsed.turn;
-      puzzleStep = 0;
-      puzzleSel = null;
-      puzzleLast = null;
-      puzzleSolved = false;
-      document.getElementById('puzzleTag').textContent = `Puzzle ${puzzleIdx + 1}/${PUZZLES.length}`;
-      document.getElementById('puzzleRating').textContent = `Rating ${p.rating}`;
-      document.getElementById('puzzleTitle').textContent = p.title;
-      document.getElementById('puzzlePrompt').textContent = p.prompt;
-      setPuzzleFeedback('Haz clic en una pieza para mover.', 'text-stone-300');
-      drawPuzzle();
+    function setOpeningFilter(f) {
+      opFilter = f;
+      ['all','w','b'].forEach(k => {
+        const b = document.getElementById('flt-' + k);
+        b.className = `px-2.5 py-1 rounded text-xs font-bold ${k === f ? 'bg-[#739552] text-white' : 'bg-[#383530]'}`;
+      });
+      const list = filteredOpenings();
+      if (list.length) { opIdx = OPENINGS.indexOf(list[0]); resetOpeningBoard(); }
+      renderOpenings();
     }
-
-    function setPuzzleFeedback(msg, cls) {
-      const el = document.getElementById('puzzleFeedback');
-      el.textContent = msg;
-      el.className = `text-sm font-bold px-3.5 py-2.5 rounded-lg bg-[#1c1a17] border border-[#35322d] ${cls}`;
+    function filteredOpenings() { return opFilter === 'all' ? OPENINGS : OPENINGS.filter(o => o.color === opFilter); }
+    function pickBestOpeningForElo() {
+      const elo = state.account.elo;
+      const best = OPENINGS.find(o => elo >= o.minElo && elo <= o.maxElo) || OPENINGS[0];
+      opFilter = 'all';
+      opIdx = OPENINGS.indexOf(best);
+      resetOpeningBoard();
+      renderOpenings();
+      document.getElementById('opDrillStatus').textContent = `Recomendada para tu ELO (${elo}): ${best.name}.`;
     }
-
-    function drawPuzzle() {
-      const p = PUZZLES[puzzleIdx];
-      const expected = p.solution[puzzleStep];
-      const hints = [];
-      if (puzzleSel && expected && expected.slice(0, 2) === (FILES[puzzleSel.c] + (8 - puzzleSel.r))) {
-        hints.push(sqToCoord(expected.slice(2, 4)));
+    function resetOpeningBoard() {
+      opPly = 0; opSel = null; opLast = null; opDrill = false;
+      document.getElementById('drillBtn').textContent = 'Practicar vs Bot';
+      const b = parseFen(START_FEN).board;
+      opBoard = b;
+    }
+    function applyOpeningMoves(count) {
+      const op = OPENINGS[opIdx];
+      const b = parseFen(START_FEN).board;
+      let last = null;
+      for (let i = 0; i < Math.min(count, op.moves.length); i++) {
+        const m = op.moves[i], f = sqToCoord(m.slice(0,2)), t = sqToCoord(m.slice(2,4));
+        b[t.r][t.c] = b[f.r][f.c]; b[f.r][f.c] = null; last = { from:f, to:t };
       }
-      renderBoard(document.getElementById('puzzleBoard'), puzzleBoard, {
-        selected: puzzleSel,
-        last: puzzleLast,
-        hints,
-        onSquareClick: (r, c) => {
-          if (puzzleSolved) return;
-          const piece = puzzleBoard[r][c];
-          if (!puzzleSel) {
-            if (piece && piece.color === puzzleTurn) { puzzleSel = { r, c }; drawPuzzle(); }
-            return;
-          }
-          if (puzzleSel.r === r && puzzleSel.c === c) { puzzleSel = null; drawPuzzle(); return; }
-          const moveStr = FILES[puzzleSel.c] + (8 - puzzleSel.r) + FILES[c] + (8 - r);
-          if (moveStr === expected) {
-            const to = sqToCoord(moveStr.slice(2, 4));
-            puzzleBoard[to.r][to.c] = puzzleBoard[puzzleSel.r][puzzleSel.c];
-            puzzleBoard[puzzleSel.r][puzzleSel.c] = null;
-            puzzleLast = { from: puzzleSel, to };
-            puzzleSel = null;
-            puzzleStep++;
-            if (puzzleStep >= p.solution.length) {
-              puzzleSolved = true;
-              state.account.streak += 1;
-              state.account.puzzleElo = Math.min(2600, state.account.puzzleElo + 15);
-              state.account.elo = Math.min(2600, state.account.elo + 5);
-              saveState();
-              syncHeaderAndHome();
-              setPuzzleFeedback('¡Correcto! +15 ELO de puzzles.', 'text-[#81b64c]');
-            } else {
-              setPuzzleFeedback('Bien, sigue la secuencia.', 'text-amber-300');
+      opBoard = b; opLast = last;
+    }
+    function stepOpening(delta) {
+      const op = OPENINGS[opIdx];
+      opDrill = false;
+      document.getElementById('drillBtn').textContent = 'Practicar vs Bot';
+      opPly = Math.max(0, Math.min(op.moves.length, opPly + delta));
+      applyOpeningMoves(opPly);
+      renderOpenings();
+    }
+    function toggleOpeningDrill() {
+      opDrill = !opDrill;
+      opPly = 0; opSel = null;
+      applyOpeningMoves(0);
+      document.getElementById('drillBtn').textContent = opDrill ? 'Salir de práctica' : 'Practicar vs Bot';
+      const op = OPENINGS[opIdx];
+      document.getElementById('opDrillStatus').textContent = opDrill
+        ? `Práctica activa: juega ${op.color === 'w' ? 'blancas' : 'negras'} siguiendo la línea. El bot responderá.`
+        : 'Modo teoría activado.';
+      renderOpenings();
+    }
+    function renderOpenings() {
+      const op = OPENINGS[opIdx];
+      const listEl = document.getElementById('openingList');
+      listEl.innerHTML = '';
+      filteredOpenings().forEach(item => {
+        const idx = OPENINGS.indexOf(item);
+        const btn = document.createElement('button');
+        btn.textContent = `${item.color === 'w' ? '♔' : '♚'} ${item.name}`;
+        btn.className = `px-2.5 py-1 rounded text-xs font-bold ${idx === opIdx ? 'bg-[#739552] text-white' : 'bg-[#383530] text-stone-300'}`;
+        btn.onclick = () => { opIdx = idx; resetOpeningBoard(); renderOpenings(); };
+        listEl.appendChild(btn);
+      });
+      if (!opBoard) applyOpeningMoves(0);
+      document.getElementById('opTitle').textContent = op.name;
+      document.getElementById('opEloRange').textContent = `ELO ${op.minElo}–${op.maxElo}`;
+      document.getElementById('opIdea').textContent = op.idea;
+      document.getElementById('opPopular').textContent = op.popular;
+      document.getElementById('opCounter').textContent = op.counter;
+
+      const nextMove = op.moves[opPly];
+      const arrows = !opDrill && nextMove ? [nextMove] : [];
+      createBoardHost(document.getElementById('openingBoardWrap'), {
+        board: opBoard,
+        selected: opSel,
+        last: opLast,
+        arrows,
+        onClick: (r, c) => {
+          if (!opDrill) return;
+          const expected = op.moves[opPly];
+          if (!expected) return;
+          if (!opSel) { opSel = { r, c }; renderOpenings(); return; }
+          const uci = FILES[opSel.c] + (8 - opSel.r) + FILES[c] + (8 - r);
+          if (uci === expected) {
+            opPly++;
+            applyOpeningMoves(opPly);
+            opSel = null;
+            if (op.moves[opPly] && ((op.color === 'w' && opPly % 2 === 1) || (op.color === 'b' && opPly % 2 === 0))) {
+              setTimeout(() => { opPly++; applyOpeningMoves(opPly); renderOpenings(); }, 250);
             }
-            drawPuzzle();
+            document.getElementById('opDrillStatus').textContent = opPly >= op.moves.length
+              ? '¡Línea completada! Bien jugado.'
+              : `Bien (${opPly}/${op.moves.length}). Sigue la teoría.`;
           } else {
-            puzzleSel = null;
-            state.account.streak = 0;
-            state.account.puzzleElo = Math.max(200, state.account.puzzleElo - 10);
-            saveState();
-            syncHeaderAndHome();
-            setPuzzleFeedback('Esa no es. Intenta otra jugada.', 'text-rose-400');
-            drawPuzzle();
+            opSel = null;
+            document.getElementById('opDrillStatus').textContent = `No es la jugada teórica (${expected}). Revisa la flecha o intenta otra.`;
           }
+          renderOpenings();
         }
       });
     }
-    function resetCurrentPuzzle() { loadPuzzle(puzzleIdx); }
-    function nextPuzzle() { loadPuzzle(puzzleIdx + 1); }
 
-    // --- APERTURAS ---
-    let openingIdx = 0, openingPly = 0, openingBoard = null, openingLast = null;
-
-    function initOpeningsUI() {
-      const tabs = document.getElementById('openingTabs');
-      tabs.innerHTML = '';
-      OPENINGS.forEach((op, i) => {
-        const b = document.createElement('button');
-        b.textContent = op.name;
-        b.className = `px-3 py-1.5 rounded-lg text-xs font-bold ${i === openingIdx ? 'bg-[#739552] text-white' : 'bg-[#383530] text-stone-300'}`;
-        b.onclick = () => { openingIdx = i; resetOpening(); initOpeningsUI(); };
-        tabs.appendChild(b);
+    // --- PUZZLES ---
+    let pzPool = PUZZLES, pzIdx = 0, pzBoard = null, pzTurn = 'w', pzStep = 0, pzSel = null, pzLast = null;
+    function filterPuzzles() {
+      const mode = document.getElementById('puzzleBand').value;
+      const elo = state.account.puzzleElo;
+      const band = mode === 'auto' ? (elo < 950 ? 'low' : elo < 1300 ? 'mid' : 'high') : mode;
+      pzPool = PUZZLES.filter(p => p.band === band);
+      if (!pzPool.length) pzPool = PUZZLES;
+      pzIdx = 0;
+      resetPuzzle();
+    }
+    function resetPuzzle() {
+      const p = pzPool[pzIdx % pzPool.length];
+      const parsed = parseFen(p.fen);
+      pzBoard = parsed.board; pzTurn = parsed.turn; pzStep = 0; pzSel = null; pzLast = null;
+      document.getElementById('pzTitle').textContent = p.title;
+      document.getElementById('pzMeta').textContent = `Rating ${p.rating} • Tu ELO puzzles: ${state.account.puzzleElo}`;
+      document.getElementById('pzPrompt').textContent = p.prompt;
+      document.getElementById('pzFeedback').textContent = 'Selecciona la pieza para resolver.';
+      drawPuzzle();
+    }
+    function nextPuzzle() { pzIdx = (pzIdx + 1) % pzPool.length; resetPuzzle(); }
+    function drawPuzzle() {
+      const p = pzPool[pzIdx % pzPool.length];
+      createBoardHost(document.getElementById('puzzleBoardWrap'), {
+        board: pzBoard, selected: pzSel, last: pzLast,
+        onClick: (r, c) => {
+          const piece = pzBoard[r][c];
+          if (!pzSel) { if (piece && piece.color === pzTurn) { pzSel = { r, c }; drawPuzzle(); } return; }
+          const uci = FILES[pzSel.c] + (8 - pzSel.r) + FILES[c] + (8 - r);
+          if (uci === p.sol[pzStep]) {
+            const t = sqToCoord(uci.slice(2,4));
+            pzBoard[t.r][t.c] = pzBoard[pzSel.r][pzSel.c]; pzBoard[pzSel.r][pzSel.c] = null;
+            pzLast = { from: pzSel, to: t }; pzSel = null; pzStep++;
+            state.account.streak++; state.account.puzzleElo += 15; saveState(); syncHeader();
+            document.getElementById('pzFeedback').textContent = '¡Correcto! +15 ELO de puzzles.';
+          } else {
+            pzSel = null; state.account.streak = 0; state.account.puzzleElo = Math.max(200, state.account.puzzleElo - 10); saveState(); syncHeader();
+            document.getElementById('pzFeedback').textContent = 'Incorrecto (-10 ELO). Intenta de nuevo.';
+          }
+          drawPuzzle();
+        }
       });
-      renderOpening();
     }
 
-    function applyOpeningToPly(ply) {
-      const op = OPENINGS[openingIdx];
+    // --- RECREAR PARTIDA ---
+    let rpPly = 0, rpTimer = null;
+    function initReplayUI() {
+      const r = state.replay;
+      document.getElementById('rpNameInput').value = r.name;
+      document.getElementById('rpPlayersInput').value = r.players;
+      document.getElementById('rpSetupSec').value = r.setupSec;
+      document.getElementById('rpMovesInput').value = r.moves.join(' ');
+      document.getElementById('rpMatchName').textContent = r.name;
+      document.getElementById('rpPlayers').textContent = r.players;
+      const img = document.getElementById('rpPhotoPreview');
+      if (r.photo) { img.src = r.photo; img.classList.remove('hidden'); } else img.classList.add('hidden');
+      rpPly = 0;
+      renderReplayBoard();
+    }
+    function loadReplayPhoto(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { state.replay.photo = reader.result; saveState(); initReplayUI(); };
+      reader.readAsDataURL(f);
+    }
+    function applyReplayConfig() {
+      state.replay.name = document.getElementById('rpNameInput').value.trim() || 'Partida';
+      state.replay.players = document.getElementById('rpPlayersInput').value.trim() || 'Blancas vs Negras';
+      state.replay.setupSec = Math.max(1, Math.min(15, Number(document.getElementById('rpSetupSec').value) || 3));
+      state.replay.moves = document.getElementById('rpMovesInput').value.trim().split(/\s+/).filter(Boolean);
+      saveState();
+      initReplayUI();
+    }
+    function startSetupAnimation() {
+      clearInterval(rpTimer);
+      rpPly = 0;
+      const totalMs = (state.replay.setupSec || 3) * 1000;
+      const start = performance.now();
+      const fullBoard = parseFen(START_FEN).board;
+      const hidden = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => !fullBoard[r][c] || (r + c) % 2 === 1));
+      document.getElementById('rpPhaseLabel').textContent = 'Acomodando piezas...';
+      rpTimer = setInterval(() => {
+        const p = Math.min(1, (performance.now() - start) / totalMs);
+        document.getElementById('rpProgress').style.width = `${p * 100}%`;
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          if (((r * 8 + c) / 64) <= p) hidden[r][c] = false;
+        }
+        createBoardHost(document.getElementById('replayBoardWrap'), { board: fullBoard, hiddenMap: hidden });
+        if (p >= 1) {
+          clearInterval(rpTimer);
+          document.getElementById('rpPhaseLabel').textContent = 'Tablero listo — usa flechas ← / →';
+          renderReplayBoard();
+        }
+      }, 60);
+    }
+    function replayStep(d) {
+      rpPly = Math.max(0, Math.min(state.replay.moves.length, rpPly + d));
+      renderReplayBoard();
+    }
+    function renderReplayBoard() {
+      const moves = state.replay.moves;
       const b = parseFen(START_FEN).board;
       let last = null;
-      for (let i = 0; i < Math.min(ply, op.moves.length); i++) {
-        const m = op.moves[i];
-        const from = sqToCoord(m.slice(0, 2));
-        const to = sqToCoord(m.slice(2, 4));
-        b[to.r][to.c] = b[from.r][from.c];
-        b[from.r][from.c] = null;
-        last = { from, to };
+      for (let i = 0; i < rpPly; i++) {
+        const m = moves[i]; if (!m || m.length < 4) continue;
+        const f = sqToCoord(m.slice(0,2)), t = sqToCoord(m.slice(2,4));
+        b[t.r][t.c] = b[f.r][f.c]; b[f.r][f.c] = null; last = { from:f, to:t };
       }
-      openingBoard = b;
-      openingLast = last;
+      const nextUci = moves[rpPly];
+      createBoardHost(document.getElementById('replayBoardWrap'), { board: b, last, arrows: nextUci ? [nextUci] : [] });
+      document.getElementById('rpMoveCounter').textContent = `Jugada ${rpPly} / ${moves.length}`;
+      document.getElementById('rpProgress').style.width = `${moves.length ? (rpPly / moves.length) * 100 : 0}%`;
+      const list = document.getElementById('rpMoveList');
+      list.innerHTML = '';
+      moves.forEach((m, i) => {
+        const tag = document.createElement('button');
+        tag.textContent = `${i + 1}. ${m}`;
+        tag.className = `px-2 py-1 rounded text-[11px] font-mono ${i < rpPly ? 'bg-[#739552] text-white' : 'bg-[#1c1a17] text-stone-400'}`;
+        tag.onclick = () => { rpPly = i + 1; renderReplayBoard(); };
+        list.appendChild(tag);
+      });
     }
 
-    function renderOpening() {
-      const op = OPENINGS[openingIdx];
-      applyOpeningToPly(openingPly);
-      document.getElementById('openingTitle').textContent = op.name;
-      document.getElementById('openingNote').textContent = op.note;
-      const lastMove = openingPly > 0 ? op.moves[openingPly - 1] : 'Inicio';
-      document.getElementById('openingStepText').textContent = `${openingPly} / ${op.moves.length} (${lastMove})`;
-      renderBoard(document.getElementById('openingBoard'), openingBoard, { last: openingLast });
-    }
-
-    function resetOpening() { openingPly = 0; renderOpening(); }
-    function prevOpeningMove() { openingPly = Math.max(0, openingPly - 1); renderOpening(); }
-    function nextOpeningMove() {
-      openingPly = Math.min(OPENINGS[openingIdx].moves.length, openingPly + 1);
-      renderOpening();
-    }
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-replay').classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') replayStep(1);
+      if (e.key === 'ArrowLeft') replayStep(-1);
+    });
 
     // --- CUENTA ---
     function saveAccount() {
-      state.account.username = (document.getElementById('accUsername').value || 'Invitado').trim().slice(0, 20);
+      state.account.username = (document.getElementById('accUsername').value || 'Invitado').trim().slice(0,20);
       state.account.elo = Math.max(200, Math.min(2800, Number(document.getElementById('accElo').value) || 800));
-      state.account.email = (document.getElementById('accEmail').value || '').trim();
-      saveState();
-      syncHeaderAndHome();
-      const msg = document.getElementById('accMsg');
-      msg.classList.remove('hidden');
-      setTimeout(() => msg.classList.add('hidden'), 1800);
+      saveState(); syncHeader();
     }
-
-    function exportAccount() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'leftchess-cuenta.json';
-      a.click();
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'leftchess-v2.json'; a.click();
     }
-
-    function importAccount(ev) {
-      const f = ev.target.files?.[0];
-      if (!f) return;
+    function importData(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => {
-        try {
-          const parsed = JSON.parse(r.result);
-          if (parsed?.account) {
-            state.account = { ...state.account, ...parsed.account };
-            saveState();
-            syncHeaderAndHome();
-            go('account');
-          }
-        } catch (_) {}
-      };
+      r.onload = () => { try { const p = JSON.parse(r.result); if (p?.account) state.account = { ...state.account, ...p.account }; if (p?.replay) state.replay = { ...state.replay, ...p.replay }; saveState(); syncHeader(); } catch (_) {} };
       r.readAsText(f);
     }
 
