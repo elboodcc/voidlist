@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeftChess v2 — Aperturas, Puzzles y Recreación</title>
+  <title>LeftChess v4 — Completo (Aperturas, Puzzles, Recrear y Motor)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -45,7 +45,7 @@
     .coord { position: absolute; font-size: 11px; font-weight: 800; line-height: 1; pointer-events: none; z-index: 2; }
     .coord.rank { top: 3px; left: 4px; }
     .coord.file { bottom: 2px; right: 4px; }
-    .piece { position: relative; z-index: 3; width: 88%; height: 88%; display: flex; align-items: center; justify-content: center; transition: transform .22s ease; }
+    .piece { position: relative; z-index: 3; width: 88%; height: 88%; display: flex; align-items: center; justify-content: center; }
     .piece img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
     .dot { position: relative; z-index: 4; width: 28%; height: 28%; border-radius: 9999px; background: rgba(20, 20, 20, 0.24); pointer-events: none; }
     .ring { position: absolute; inset: 8%; border-radius: 9999px; border: 5px solid rgba(20, 20, 20, 0.26); pointer-events: none; z-index: 4; }
@@ -59,8 +59,8 @@
       <button onclick="go('home')" class="flex items-center gap-2.5 text-left">
         <span class="text-2xl">♟</span>
         <div>
-          <div class="font-black text-white leading-none">LeftChess v2</div>
-          <div class="text-[11px] text-stone-400">Aperturas • Puzzles Lichess-style • Recrear partida</div>
+          <div class="font-black text-white leading-none">LeftChess v4</div>
+          <div class="text-[11px] text-stone-400">Inicio • Aperturas • Puzzles • Recrear • Motor</div>
         </div>
       </button>
 
@@ -69,6 +69,7 @@
         <button onclick="go('openings')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="openings">Aperturas</button>
         <button onclick="go('puzzles')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="puzzles">Puzzles</button>
         <button onclick="go('replay')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="replay">Recrear partida</button>
+        <button onclick="go('bot')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="bot">Jugar vs Motor</button>
         <button onclick="go('account')" class="nav-btn px-3 py-1.5 rounded-lg font-bold bg-[#383530] hover:bg-[#47433d]" data-view="account">Cuenta</button>
       </nav>
 
@@ -83,7 +84,7 @@
       <div class="lg:col-span-7 bg-[#262421] border border-[#3a3732] rounded-xl p-6 space-y-5">
         <div>
           <h1 class="text-2xl font-black text-white">¿Qué quieres hacer hoy?</h1>
-          <p class="text-sm text-stone-400 mt-1">Todo en diseño clásico Chess.com, sin neones.</p>
+          <p class="text-sm text-stone-400 mt-1">Diseño clásico Chess.com, motor legal completo y guardado local.</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <button onclick="go('openings')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] space-y-1.5">
@@ -99,11 +100,19 @@
           <button onclick="go('replay')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] space-y-1.5">
             <div class="text-xs font-black uppercase text-sky-400">Torneo / Revisión</div>
             <div class="text-lg font-black text-white">Recrear partida</div>
-            <p class="text-xs text-stone-400">Foto, acomodo cronometrado y avance con flechas.</p>
+            <p class="text-xs text-stone-400">PGN/SAN/español, foto, acomodo y flechas ← / →.</p>
           </button>
-          <button onclick="go('account')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] space-y-1.5">
-            <div class="text-xs font-black uppercase text-stone-300">Perfil</div>
-            <div class="text-lg font-black text-white">Cuenta y respaldo</div>
+          <button onclick="go('bot')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] space-y-1.5">
+            <div class="text-xs font-black uppercase text-purple-300">Partida</div>
+            <div class="text-lg font-black text-white">Jugar vs Motor Alfa-Beta</div>
+            <p class="text-xs text-stone-400">Legalidad completa, enroques, coronación y profundidad.</p>
+          </button>
+          <button onclick="go('account')" class="text-left p-5 rounded-xl bg-[#302d29] hover:bg-[#3a3631] border border-[#45413b] space-y-1.5 sm:col-span-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black uppercase text-stone-300">Perfil</span>
+              <span id="homeAccountStatus" class="text-xs text-stone-400">Local</span>
+            </div>
+            <div class="text-lg font-black text-white">Crear o editar cuenta</div>
             <p class="text-xs text-stone-400">Guarda tu ELO, racha y exporta/importa JSON.</p>
           </button>
         </div>
@@ -204,8 +213,8 @@
       <div class="lg:col-span-6 space-y-3">
         <div class="flex items-center justify-between bg-[#262421] border border-[#3a3732] rounded-xl px-4 py-3">
           <div>
-            <div id="rpMatchName" class="text-sm font-black text-white">Final Escolar — Partida Demo</div>
-            <div id="rpPlayers" class="text-xs text-stone-400">Blancas vs Negras</div>
+            <div id="rpMatchName" class="text-sm font-black text-white">I Torneo de Ajedrez Villa de Blanca</div>
+            <div id="rpPlayers" class="text-xs text-stone-400">Rosa Hernández vs Iván (0-1)</div>
           </div>
           <img id="rpPhotoPreview" src="" alt="" class="w-12 h-12 rounded-lg object-cover border border-[#3a3732] hidden" />
         </div>
@@ -231,8 +240,8 @@
       <div class="lg:col-span-6 bg-[#262421] border border-[#3a3732] rounded-xl p-5 space-y-3">
         <h2 class="text-lg font-black text-white">Configurar recreación de partida</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="rpNameInput" placeholder="Nombre (ej. Copa Relámpago)" class="px-3 py-2 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-xs text-white" />
-          <input id="rpPlayersInput" placeholder="Jugadores (ej. Sebas vs Bot 2200)" class="px-3 py-2 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-xs text-white" />
+          <input id="rpNameInput" placeholder="Nombre del torneo" class="px-3 py-2 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-xs text-white" />
+          <input id="rpPlayersInput" placeholder="Jugadores" class="px-3 py-2 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-xs text-white" />
           <label class="px-3 py-2 rounded-lg bg-[#383530] text-xs font-bold cursor-pointer text-center">
             Subir foto de portada
             <input type="file" accept="image/*" onchange="loadReplayPhoto(event)" class="hidden" />
@@ -242,9 +251,29 @@
             <input id="rpSetupSec" type="number" min="1" max="15" value="3" class="w-14 bg-transparent text-xs font-bold text-white outline-none" />
           </div>
         </div>
-        <textarea id="rpMovesInput" rows="4" placeholder="Jugadas UCI separadas por espacio (ej: e2e4 e7e5 g1f3 b8c6 f1c4 f8c5)" class="w-full p-3 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-xs text-white font-mono"></textarea>
-        <button onclick="applyReplayConfig()" class="w-full py-2.5 rounded-lg bg-[#739552] hover:bg-[#82a85d] text-white text-xs font-black">Cargar partida</button>
-        <div id="rpMoveList" class="flex flex-wrap gap-1.5 pt-1"></div>
+        <textarea id="rpMovesInput" rows="5" class="w-full p-3 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-xs text-white font-mono"></textarea>
+        <button onclick="applyReplayConfig()" class="w-full py-2.5 rounded-lg bg-[#739552] hover:bg-[#82a85d] text-white text-xs font-black">Cargar partida (PGN / SAN / ES / UCI)</button>
+        <div id="rpWarnings" class="text-xs text-amber-300 font-semibold"></div>
+        <div id="rpMoveList" class="flex flex-wrap gap-1.5 max-h-48 overflow-auto"></div>
+      </div>
+    </section>
+
+    <!-- JUGAR VS MOTOR -->
+    <section id="view-bot" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-6">
+        <div id="botBoardWrap" class="board-wrap mx-auto"></div>
+      </div>
+      <div class="lg:col-span-6 bg-[#262421] border border-[#3a3732] rounded-xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-black text-white">Motor Alfa-Beta</h2>
+          <select id="botDepth" class="bg-[#1c1a17] border border-[#3a3732] rounded-lg px-3 py-1.5 text-xs font-bold">
+            <option value="2">Profundidad 2 (Rápido)</option>
+            <option value="3" selected>Profundidad 3 (Fuerte)</option>
+            <option value="4">Profundidad 4 (Pesado)</option>
+          </select>
+        </div>
+        <div id="botStatus" class="text-sm font-bold text-[#81b64c]">Tu turno (Blancas).</div>
+        <button onclick="resetBot()" class="px-4 py-2 rounded-lg bg-[#383530] hover:bg-[#47433d] text-xs font-bold">Nueva partida</button>
       </div>
     </section>
 
@@ -260,6 +289,10 @@
           <label class="text-xs text-stone-400">ELO</label>
           <input id="accElo" type="number" min="200" max="2800" step="25" class="w-full mt-1 px-3 py-2 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-sm text-white" />
         </div>
+        <div class="sm:col-span-2">
+          <label class="text-xs text-stone-400">Correo (opcional)</label>
+          <input id="accEmail" type="email" class="w-full mt-1 px-3 py-2 rounded-lg bg-[#1c1a17] border border-[#3a3732] text-sm text-white" />
+        </div>
       </div>
       <div class="flex flex-wrap justify-between gap-2">
         <div class="flex gap-2">
@@ -270,13 +303,15 @@
         </div>
         <button onclick="saveAccount()" class="px-5 py-2 rounded-lg bg-[#739552] text-white text-xs font-black">Guardar</button>
       </div>
+      <div id="accMsg" class="text-xs font-bold text-[#81b64c] hidden">Guardado.</div>
     </section>
   </div>
 
   <script>
-    const KEY = 'leftchess_v2_state';
+    const KEY = 'leftchess_v4_state';
     const FILES = 'abcdefgh';
     const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    const PIECE_VAL = { p:100, n:320, b:330, r:500, q:900, k:20000 };
     const PIECE_IMG = {
       wK:'https://upload.wikimedia.org/wikipedia/commons/4/42/Chess_klt45.svg',
       wQ:'https://upload.wikimedia.org/wikipedia/commons/1/15/Chess_qlt45.svg',
@@ -291,16 +326,17 @@
       bN:'https://upload.wikimedia.org/wikipedia/commons/e/ef/Chess_ndt45.svg',
       bP:'https://upload.wikimedia.org/wikipedia/commons/c/c7/Chess_pdt45.svg',
     };
+    const DEFAULT_PGN = '1. e4 c6 2. Nf3 e5 3. Bc4 Bc5 4. d3 h6 5. Nc3 Nf6 6. h3 d6 7. Be3 Be6 8. Bxc5 Bxc4 9. dxc4 dxc5 10. Qxd8+ Rxd8 11. a3 Nd4 12. Nxd4 Rxd4 13. O-O Nxe4 14. Nb5 Rd7 15. Rae1 Nf2 16. Rxe5+ Kg8 17. Rd1 Ne3+ 18. fxe3 Rxd1 19. Kg2 Ra8 20. Nxc7 Rd2 21. Re8+ Kh7 22. Re4 Rxc2 23. Rc3 Rxc3 24. Re7 Rxb3 25. a4 Rb4 26. Nb5 a6 27. Nd6 Qxa4 28. Nxf7 Ra8 29. Rxb7 Rxc4 30. Ne5 Rb4 31. Rf7 c4 32. Rc7 Nxc4 33. a4 c4 34. Ne5+ Kd5 35. Rf7+ Ke4 36. e3+ Kd5 37. Rd7+ Ke6 38. Rd2 Qxg4 39. Nd3 Re4 40. Re2+ Kd5 41. Rd2 c4 42. Ke4 Ne2+ 43. Ke3 Rxd4 44. Rxd4+ Ng4 45. h4 0-1';
 
     const OPENINGS = [
-      { id:'italian', color:'w', name:'Italiana', minElo:600, maxElo:1400, idea:'Control central rápido y presión sobre f7.', popular:'1.e4 e5 2.Cf3 Cc6 3.Ac4 Ac5', counter:'3...Cf6 (Dos Caballos) o 3...Ae7', moves:['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5'] },
-      { id:'london', color:'w', name:'Sistema Londres', minElo:600, maxElo:1500, idea:'Estructura sólida con Af4, e3 y Cd2 sin memorizar líneas locas.', popular:'1.d4 d5 2.Af4 Cf6 3.e3 c5', counter:'3...c5 con ruptura en el centro', moves:['d2d4','d7d5','c1f4','g8f6','e2e3','c7c5'] },
-      { id:'ruy', color:'w', name:'Ruy López', minElo:1100, maxElo:2400, idea:'Presión duradera sobre el caballo de c6 y juego posicional.', popular:'1.e4 e5 2.Cf3 Cc6 3.Ab5 a6', counter:'3...a6 (Morfy) o 3...Cf6 (Berlinesa)', moves:['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5a4','g8f6'] },
-      { id:'qgd', color:'w', name:'Gambito de Dama', minElo:1200, maxElo:2600, idea:'Ceder el peón c4 para dominar el centro y abrir columnas.', popular:'1.d4 d5 2.c4 e6 3.Cc3 Cf6', counter:'3...dxc4 (Aceptado) o 3...c6 (Eslava)', moves:['d2d4','d7d5','c2c4','e7e6','b1c3','g8f6'] },
-      { id:'sicilian', color:'b', name:'Siciliana', minElo:1000, maxElo:2500, idea:'Desequilibrio desde la jugada 1 para luchar por la victoria con negras.', popular:'1.e4 c5 2.Cf3 d6 3.d4 cxd4', counter:'Contraataque en columna c y contrajuego en el ala de dama', moves:['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4'] },
-      { id:'caro', color:'b', name:'Caro-Kann', minElo:700, maxElo:2200, idea:'Cadena de peones sólida y transiciones seguras a finales.', popular:'1.e4 c6 2.d4 d5 3.Cc3 dxe4', counter:'Golpear el centro con ...c5 y ...Af5', moves:['e2e4','c7c6','d2d4','d7d5','b1c3','d5e4'] },
-      { id:'french', color:'b', name:'Francesa', minElo:900, maxElo:2100, idea:'Contraataque en d5 y ruptura en c5 contra el centro blanco.', popular:'1.e4 e6 2.d4 d5 3.Cc3 Cf6', counter:'3...Ab4 (Winawer) o 3...Cf6 (Clásica)', moves:['e2e4','e7e6','d2d4','d7d5','b1c3','g8f6'] },
-      { id:'kid', color:'b', name:'India de Rey', minElo:1400, maxElo:2700, idea:'Fianchetto en g7 y ataque explosivo en el flanco de rey.', popular:'1.d4 Cf6 2.c4 g6 3.Cc3 Ag7', counter:'...e5 y avalancha ...f5-...g5', moves:['d2d4','g8f6','c2c4','g7g6','b1c3','f8g7'] }
+      { id:'italian', color:'w', name:'Italiana', minElo:600, maxElo:1400, idea:'Control central rápido y presión sobre f7.', popular:'1.e4 e5 2.Cf3 Cc6 3.Ac4 Ac5', counter:'3...Cf6 o 3...Ae7', moves:['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5'] },
+      { id:'london', color:'w', name:'Sistema Londres', minElo:600, maxElo:1500, idea:'Estructura sólida con Af4, e3 y Cd2.', popular:'1.d4 d5 2.Af4 Cf6 3.e3 c5', counter:'3...c5 con ruptura en el centro', moves:['d2d4','d7d5','c1f4','g8f6','e2e3','c7c5'] },
+      { id:'ruy', color:'w', name:'Ruy López', minElo:1100, maxElo:2400, idea:'Presión duradera sobre el caballo de c6.', popular:'1.e4 e5 2.Cf3 Cc6 3.Ab5 a6', counter:'3...a6 o 3...Cf6', moves:['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5a4','g8f6'] },
+      { id:'qgd', color:'w', name:'Gambito de Dama', minElo:1200, maxElo:2600, idea:'Dominio central y apertura de columnas.', popular:'1.d4 d5 2.c4 e6 3.Cc3 Cf6', counter:'3...dxc4 o 3...c6', moves:['d2d4','d7d5','c2c4','e7e6','b1c3','g8f6'] },
+      { id:'sicilian', color:'b', name:'Siciliana', minElo:1000, maxElo:2500, idea:'Desequilibrio dinámico desde la jugada 1.', popular:'1.e4 c5 2.Cf3 d6 3.d4 cxd4', counter:'Contraataque en columna c', moves:['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4'] },
+      { id:'caro', color:'b', name:'Caro-Kann', minElo:700, maxElo:2200, idea:'Cadena sólida y finales seguros.', popular:'1.e4 c6 2.d4 d5 3.Cc3 dxe4', counter:'Golpear el centro con ...c5', moves:['e2e4','c7c6','d2d4','d7d5','b1c3','d5e4'] },
+      { id:'french', color:'b', name:'Francesa', minElo:900, maxElo:2100, idea:'Contraataque en d5 y ruptura en c5.', popular:'1.e4 e6 2.d4 d5 3.Cc3 Cf6', counter:'3...Ab4 o 3...Cf6', moves:['e2e4','e7e6','d2d4','d7d5','b1c3','g8f6'] },
+      { id:'kid', color:'b', name:'India de Rey', minElo:1400, maxElo:2700, idea:'Fianchetto en g7 y ataque en el flanco de rey.', popular:'1.d4 Cf6 2.c4 g6 3.Cc3 Ag7', counter:'...e5 y avalancha ...f5-...g5', moves:['d2d4','g8f6','c2c4','g7g6','b1c3','f8g7'] }
     ];
 
     const PUZZLES = [
@@ -312,15 +348,295 @@
     ];
 
     let state = {
-      account: { username:'Invitado', elo:800, puzzleElo:800, streak:0 },
+      account: { username:'Invitado', elo:800, puzzleElo:800, streak:0, email:'' },
       replay: {
-        name: 'Final Escolar — Demo',
-        players: 'Blancas vs Negras',
-        photo: '',
-        setupSec: 3,
-        moves: ['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5','d2d3','g8f6']
+        name:'I Torneo de Ajedrez Villa de Blanca',
+        players:'Rosa Hernández vs Iván (0-1)',
+        photo:'',
+        setupSec:3,
+        pgn:DEFAULT_PGN
       }
     };
+
+    function sqToCoord(sq) { return { r: 8 - Number(sq[1]), c: FILES.indexOf(sq[0]) }; }
+    function coordToSq(r, c) { return FILES[c] + (8 - r); }
+    function isValidUci(u) { return typeof u === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u); }
+
+    function parseFen(fen) {
+      const [placement, turn, castlingStr, epStr] = fen.split(' ');
+      const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+      placement.split('/').forEach((row, r) => {
+        let c = 0;
+        for (const ch of row) {
+          if (/[1-8]/.test(ch)) c += Number(ch);
+          else { board[r][c] = { color: ch === ch.toUpperCase() ? 'w' : 'b', type: ch.toLowerCase() }; c++; }
+        }
+      });
+      const cs = castlingStr || '-';
+      const ep = epStr && epStr !== '-' ? sqToCoord(epStr) : null;
+      return {
+        board,
+        turn: turn || 'w',
+        castling: { wK: cs.includes('K'), wQ: cs.includes('Q'), bK: cs.includes('k'), bQ: cs.includes('q') },
+        ep
+      };
+    }
+
+    function cloneGame(g) {
+      return {
+        board: g.board.map(row => row.map(p => p ? { ...p } : null)),
+        turn: g.turn,
+        castling: { ...g.castling },
+        ep: g.ep ? { ...g.ep } : null
+      };
+    }
+
+    function findKing(board, color) {
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = board[r][c];
+        if (p && p.color === color && p.type === 'k') return { r, c };
+      }
+      return null;
+    }
+
+    function isSquareAttacked(board, tr, tc, byColor) {
+      const pDir = byColor === 'w' ? 1 : -1;
+      for (const dc of [-1, 1]) {
+        const pr = tr + pDir, pc = tc + dc;
+        if (pr>=0&&pr<8&&pc>=0&&pc<8 && board[pr][pc]?.color === byColor && board[pr][pc]?.type === 'p') return true;
+      }
+      for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+        const r = tr+dr, c = tc+dc;
+        if (r>=0&&r<8&&c>=0&&c<8 && board[r][c]?.color === byColor && board[r][c]?.type === 'n') return true;
+      }
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+        let r = tr+dr, c = tc+dc;
+        while (r>=0&&r<8&&c>=0&&c<8) {
+          const p = board[r][c];
+          if (p) { if (p.color === byColor && (p.type === 'r' || p.type === 'q')) return true; break; }
+          r += dr; c += dc;
+        }
+      }
+      for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+        let r = tr+dr, c = tc+dc;
+        while (r>=0&&r<8&&c>=0&&c<8) {
+          const p = board[r][c];
+          if (p) { if (p.color === byColor && (p.type === 'b' || p.type === 'q')) return true; break; }
+          r += dr; c += dc;
+        }
+      }
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const r = tr+dr, c = tc+dc;
+        if (r>=0&&r<8&&c>=0&&c<8 && board[r][c]?.color === byColor && board[r][c]?.type === 'k') return true;
+      }
+      return false;
+    }
+
+    function generatePseudoMoves(g) {
+      const moves = [];
+      const { board, turn, castling, ep } = g;
+      const opp = turn === 'w' ? 'b' : 'w';
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = board[r][c];
+        if (!p || p.color !== turn) continue;
+        if (p.type === 'p') {
+          const dir = turn === 'w' ? -1 : 1, start = turn === 'w' ? 6 : 1, promoRow = turn === 'w' ? 0 : 7;
+          if (r+dir>=0&&r+dir<8 && !board[r+dir][c]) {
+            if (r+dir === promoRow) ['q','r','b','n'].forEach(pr => moves.push({ from:{r,c}, to:{r:r+dir,c}, promo:pr }));
+            else {
+              moves.push({ from:{r,c}, to:{r:r+dir,c} });
+              if (r === start && !board[r+dir*2][c]) moves.push({ from:{r,c}, to:{r:r+dir*2,c}, doublePush:true });
+            }
+          }
+          for (const dc of [-1, 1]) {
+            const nr = r+dir, nc = c+dc;
+            if (nr<0||nr>7||nc<0||nc>7) continue;
+            if (board[nr][nc]?.color === opp) {
+              if (nr === promoRow) ['q','r','b','n'].forEach(pr => moves.push({ from:{r,c}, to:{r:nr,c:nc}, promo:pr }));
+              else moves.push({ from:{r,c}, to:{r:nr,c:nc} });
+            } else if (ep && ep.r === nr && ep.c === nc) moves.push({ from:{r,c}, to:{r:nr,c:nc}, ep:true });
+          }
+        } else if (p.type === 'n') {
+          for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+            const nr = r+dr, nc = c+dc;
+            if (nr>=0&&nr<8&&nc>=0&&nc<8 && board[nr][nc]?.color !== turn) moves.push({ from:{r,c}, to:{r:nr,c:nc} });
+          }
+        } else if (p.type === 'b' || p.type === 'r' || p.type === 'q') {
+          const dirs = [];
+          if (p.type !== 'r') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+          if (p.type !== 'b') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+          for (const [dr, dc] of dirs) {
+            let nr = r+dr, nc = c+dc;
+            while (nr>=0&&nr<8&&nc>=0&&nc<8) {
+              if (!board[nr][nc]) moves.push({ from:{r,c}, to:{r:nr,c:nc} });
+              else { if (board[nr][nc].color === opp) moves.push({ from:{r,c}, to:{r:nr,c:nc} }); break; }
+              nr += dr; nc += dc;
+            }
+          }
+        } else if (p.type === 'k') {
+          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const nr = r+dr, nc = c+dc;
+            if (nr>=0&&nr<8&&nc>=0&&nc<8 && board[nr][nc]?.color !== turn) moves.push({ from:{r,c}, to:{r:nr,c:nc} });
+          }
+          const row = turn === 'w' ? 7 : 0;
+          if (r === row && c === 4 && !isSquareAttacked(board, row, 4, opp)) {
+            if (castling[turn+'K'] && !board[row][5] && !board[row][6] && board[row][7]?.type === 'r' &&
+                !isSquareAttacked(board, row, 5, opp) && !isSquareAttacked(board, row, 6, opp))
+              moves.push({ from:{r,c}, to:{r:row,c:6}, castle:'K' });
+            if (castling[turn+'Q'] && !board[row][3] && !board[row][2] && !board[row][1] && board[row][0]?.type === 'r' &&
+                !isSquareAttacked(board, row, 3, opp) && !isSquareAttacked(board, row, 2, opp))
+              moves.push({ from:{r,c}, to:{r:row,c:2}, castle:'Q' });
+          }
+        }
+      }
+      return moves;
+    }
+
+    function applyMove(g, m) {
+      const next = cloneGame(g);
+      const b = next.board, p = b[m.from.r][m.from.c], cap = b[m.to.r][m.to.c];
+      b[m.to.r][m.to.c] = m.promo ? { color: p.color, type: m.promo } : p;
+      b[m.from.r][m.from.c] = null;
+      if (m.ep) b[m.from.r][m.to.c] = null;
+      if (m.castle) {
+        const row = m.from.r;
+        if (m.castle === 'K') { b[row][5] = b[row][7]; b[row][7] = null; }
+        else { b[row][3] = b[row][0]; b[row][0] = null; }
+      }
+      if (p?.type === 'k') { next.castling[p.color+'K'] = false; next.castling[p.color+'Q'] = false; }
+      if (p?.type === 'r') {
+        if (m.from.r===7&&m.from.c===7) next.castling.wK = false;
+        if (m.from.r===7&&m.from.c===0) next.castling.wQ = false;
+        if (m.from.r===0&&m.from.c===7) next.castling.bK = false;
+        if (m.from.r===0&&m.from.c===0) next.castling.bQ = false;
+      }
+      if (cap?.type === 'r') {
+        if (m.to.r===7&&m.to.c===7) next.castling.wK = false;
+        if (m.to.r===7&&m.to.c===0) next.castling.wQ = false;
+        if (m.to.r===0&&m.to.c===7) next.castling.bK = false;
+        if (m.to.r===0&&m.to.c===0) next.castling.bQ = false;
+      }
+      next.ep = m.doublePush ? { r: (m.from.r + m.to.r)/2, c: m.from.c } : null;
+      next.turn = g.turn === 'w' ? 'b' : 'w';
+      return next;
+    }
+
+    function legalMoves(g) {
+      const opp = g.turn === 'w' ? 'b' : 'w';
+      return generatePseudoMoves(g).filter(m => {
+        const next = applyMove(g, m);
+        const king = findKing(next.board, g.turn);
+        return king && !isSquareAttacked(next.board, king.r, king.c, opp);
+      });
+    }
+
+    function moveToUci(m) { return coordToSq(m.from.r, m.from.c) + coordToSq(m.to.r, m.to.c) + (m.promo || ''); }
+
+    function evaluate(g) {
+      let s = 0;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = g.board[r][c];
+        if (!p) continue;
+        const v = PIECE_VAL[p.type] + (3.5 - Math.abs(3.5 - c)) * 4;
+        s += p.color === 'w' ? v : -v;
+      }
+      return s;
+    }
+
+    function alphaBeta(g, depth, alpha, beta, maxTurn) {
+      const moves = legalMoves(g);
+      if (!moves.length) {
+        const k = findKing(g.board, g.turn);
+        const chk = k && isSquareAttacked(g.board, k.r, k.c, g.turn === 'w' ? 'b' : 'w');
+        return chk ? (maxTurn ? -99999 - depth : 99999 + depth) : 0;
+      }
+      if (depth === 0) return evaluate(g);
+      moves.sort((a, b) => (g.board[b.to.r][b.to.c] ? 10 : 0) - (g.board[a.to.r][a.to.c] ? 10 : 0));
+      if (maxTurn) {
+        let best = -Infinity;
+        for (const m of moves) {
+          const v = alphaBeta(applyMove(g, m), depth-1, alpha, beta, false);
+          if (v > best) best = v;
+          if (best > alpha) alpha = best;
+          if (beta <= alpha) break;
+        }
+        return best;
+      } else {
+        let best = Infinity;
+        for (const m of moves) {
+          const v = alphaBeta(applyMove(g, m), depth-1, alpha, beta, true);
+          if (v < best) best = v;
+          if (best < beta) beta = best;
+          if (beta <= alpha) break;
+        }
+        return best;
+      }
+    }
+
+    function bestMove(g, depth) {
+      const moves = legalMoves(g);
+      if (!moves.length) return null;
+      const maxTurn = g.turn === 'w';
+      let best = maxTurn ? -Infinity : Infinity, chosen = moves[0];
+      for (const m of moves) {
+        const score = alphaBeta(applyMove(g, m), depth-1, -Infinity, Infinity, !maxTurn);
+        if (maxTurn ? score > best : score < best) { best = score; chosen = m; }
+      }
+      return chosen;
+    }
+
+    function parseSanToken(g, raw) {
+      const esMap = { R:'K', D:'Q', T:'R', A:'B', C:'N', F:'R' };
+      let tok = raw.replace(/[+#!?]/g, '').trim();
+      if (/^0-0(-0)?$/i.test(tok) || /^O-O(-O)?$/i.test(tok)) tok = tok.replace(/0/g, 'O').toUpperCase();
+      else if (/^[RDTACF]/.test(tok)) tok = esMap[tok[0]] + tok.slice(1);
+      const legals = legalMoves(g);
+      if (tok === 'O-O') return legals.find(m => m.castle === 'K') || null;
+      if (tok === 'O-O-O') return legals.find(m => m.castle === 'Q') || null;
+      const match = tok.match(/^([KQRBN])?([a-h])?([1-8])?x?([a-h][1-8])(?:=([QRBN]))?$/);
+      if (!match) return null;
+      const type = (match[1] || 'p').toLowerCase();
+      const ff = match[2] ? FILES.indexOf(match[2]) : null;
+      const fr = match[3] ? 8 - Number(match[3]) : null;
+      const to = sqToCoord(match[4]);
+      const promo = match[5] ? match[5].toLowerCase() : null;
+      return legals.find(m => {
+        const p = g.board[m.from.r][m.from.c];
+        if (!p || p.type !== type) return false;
+        if (ff !== null && m.from.c !== ff) return false;
+        if (fr !== null && m.from.r !== fr) return false;
+        if (m.to.r !== to.r || m.to.c !== to.c) return false;
+        if (promo && m.promo !== promo) return false;
+        return true;
+      }) || null;
+    }
+
+    function drawBoard(el, g, { selected=null, last=null, arrow=null, hints=[], hiddenMap=null, onClick=null }={}) {
+      el.innerHTML = `<div class="board"></div><svg class="arrow-layer" viewBox="0 0 800 800"></svg>`;
+      const bEl = el.querySelector('.board');
+      const svg = el.querySelector('.arrow-layer');
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const sq = document.createElement('div');
+        sq.className = `sq ${(r+c)%2===0 ? 'light':'dark'}`;
+        if (last && ((last.from.r===r&&last.from.c===c)||(last.to.r===r&&last.to.c===c))) sq.classList.add('last');
+        if (selected && selected.r===r && selected.c===c) sq.classList.add('selected');
+        if (c===0) sq.insertAdjacentHTML('beforeend', `<span class="coord rank">${8-r}</span>`);
+        if (r===7) sq.insertAdjacentHTML('beforeend', `<span class="coord file">${FILES[c]}</span>`);
+        const p = g.board[r][c];
+        const hidden = hiddenMap && hiddenMap[r]?.[c];
+        if (p && !hidden) sq.innerHTML += `<div class="piece"><img src="${PIECE_IMG[p.color+p.type.toUpperCase()]}" alt="" /></div>`;
+        if (hints.some(h => h.r===r && h.c===c)) sq.innerHTML += `<div class="${p ? 'ring':'dot'}"></div>`;
+        if (onClick) sq.onclick = () => onClick(r, c);
+        bEl.appendChild(sq);
+      }
+      if (isValidUci(arrow)) {
+        const f = sqToCoord(arrow.slice(0,2)), t = sqToCoord(arrow.slice(2,4));
+        svg.innerHTML = `<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="rgba(255,170,0,0.88)"/></marker></defs>
+          <line x1="${f.c*100+50}" y1="${f.r*100+50}" x2="${t.c*100+50}" y2="${t.r*100+50}" stroke="rgba(255,170,0,0.88)" stroke-width="18" stroke-linecap="round" marker-end="url(#arr)"/>`;
+      }
+    }
 
     function loadState() {
       try {
@@ -331,66 +647,18 @@
     }
     function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
 
-    function sqToCoord(sq) { return { c: FILES.indexOf(sq[0]), r: 8 - Number(sq[1]) }; }
-    function parseFen(fen) {
-      const [placement, turn] = fen.split(' ');
-      const board = Array.from({ length: 8 }, () => Array(8).fill(null));
-      placement.split('/').forEach((row, r) => {
-        let c = 0;
-        for (const ch of row) {
-          if (/[1-8]/.test(ch)) c += Number(ch);
-          else { board[r][c] = { color: ch === ch.toUpperCase() ? 'w' : 'b', type: ch.toLowerCase() }; c++; }
-        }
-      });
-      return { board, turn: turn || 'w' };
-    }
-
-    function createBoardHost(container, opts = {}) {
-      container.innerHTML = `<div class="board"></div><svg class="arrow-layer" viewBox="0 0 800 800"></svg>`;
-      const boardEl = container.querySelector('.board');
-      const svg = container.querySelector('.arrow-layer');
-      const { board, selected = null, last = null, arrows = [], onClick = null, hiddenMap = null } = opts;
-
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const sq = document.createElement('div');
-          sq.className = `sq ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
-          if (last && ((last.from.r === r && last.from.c === c) || (last.to.r === r && last.to.c === c))) sq.classList.add('last');
-          if (selected && selected.r === r && selected.c === c) sq.classList.add('selected');
-          if (c === 0) sq.insertAdjacentHTML('beforeend', `<span class="coord rank">${8 - r}</span>`);
-          if (r === 7) sq.insertAdjacentHTML('beforeend', `<span class="coord file">${FILES[c]}</span>`);
-
-          const piece = board[r][c];
-          const hidden = hiddenMap && hiddenMap[r]?.[c];
-          if (piece && !hidden) {
-            const key = piece.color + piece.type.toUpperCase();
-            sq.innerHTML += `<div class="piece"><img src="${PIECE_IMG[key]}" alt="${key}" /></div>`;
-          }
-          if (onClick) sq.onclick = () => onClick(r, c);
-          boardEl.appendChild(sq);
-        }
-      }
-
-      svg.innerHTML = `<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="rgba(255,170,0,0.88)"/></marker></defs>`;
-      arrows.forEach(uci => {
-        if (!uci || uci.length < 4) return;
-        const f = sqToCoord(uci.slice(0,2)), t = sqToCoord(uci.slice(2,4));
-        const x1 = f.c * 100 + 50, y1 = f.r * 100 + 50, x2 = t.c * 100 + 50, y2 = t.r * 100 + 50;
-        svg.innerHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,170,0,0.88)" stroke-width="18" stroke-linecap="round" marker-end="url(#ah)"/>`;
-      });
-    }
-
     function syncHeader() {
       document.getElementById('hdrName').textContent = state.account.username;
       document.getElementById('hdrElo').textContent = `ELO ${state.account.elo}`;
       document.getElementById('homeElo').textContent = state.account.elo;
       document.getElementById('homePuzzleElo').textContent = state.account.puzzleElo;
       document.getElementById('homeStreak').textContent = `Racha: ${state.account.streak}`;
-      createBoardHost(document.getElementById('homeBoardWrap'), { board: parseFen(START_FEN).board });
+      document.getElementById('homeAccountStatus').textContent = state.account.email || 'Local';
+      drawBoard(document.getElementById('homeBoardWrap'), parseFen(START_FEN));
     }
 
     function go(view) {
-      ['home','openings','puzzles','replay','account'].forEach(id => {
+      ['home','openings','puzzles','replay','bot','account'].forEach(id => {
         const el = document.getElementById('view-' + id);
         el.classList.toggle('hidden', id !== view);
         el.classList.toggle('grid', id === view && id !== 'account');
@@ -404,20 +672,20 @@
       if (view === 'openings') renderOpenings();
       if (view === 'puzzles') filterPuzzles();
       if (view === 'replay') initReplayUI();
+      if (view === 'bot') renderBot();
       if (view === 'account') {
         document.getElementById('accUsername').value = state.account.username;
         document.getElementById('accElo').value = state.account.elo;
+        document.getElementById('accEmail').value = state.account.email || '';
       }
     }
 
     // --- APERTURAS ---
-    let opFilter = 'all', opIdx = 0, opPly = 0, opDrill = false, opSel = null, opBoard = null, opLast = null;
-
+    let opFilter = 'all', opIdx = 0, opPly = 0, opDrill = false, opSel = null, opGame = parseFen(START_FEN), opLast = null;
     function setOpeningFilter(f) {
       opFilter = f;
       ['all','w','b'].forEach(k => {
-        const b = document.getElementById('flt-' + k);
-        b.className = `px-2.5 py-1 rounded text-xs font-bold ${k === f ? 'bg-[#739552] text-white' : 'bg-[#383530]'}`;
+        document.getElementById('flt-'+k).className = `px-2.5 py-1 rounded text-xs font-bold ${k===f ? 'bg-[#739552] text-white':'bg-[#383530]'}`;
       });
       const list = filteredOpenings();
       if (list.length) { opIdx = OPENINGS.indexOf(list[0]); resetOpeningBoard(); }
@@ -427,113 +695,86 @@
     function pickBestOpeningForElo() {
       const elo = state.account.elo;
       const best = OPENINGS.find(o => elo >= o.minElo && elo <= o.maxElo) || OPENINGS[0];
-      opFilter = 'all';
-      opIdx = OPENINGS.indexOf(best);
-      resetOpeningBoard();
-      renderOpenings();
+      opFilter = 'all'; opIdx = OPENINGS.indexOf(best); resetOpeningBoard(); renderOpenings();
       document.getElementById('opDrillStatus').textContent = `Recomendada para tu ELO (${elo}): ${best.name}.`;
-    }
-    function resetOpeningBoard() {
-      opPly = 0; opSel = null; opLast = null; opDrill = false;
-      document.getElementById('drillBtn').textContent = 'Practicar vs Bot';
-      const b = parseFen(START_FEN).board;
-      opBoard = b;
     }
     function applyOpeningMoves(count) {
       const op = OPENINGS[opIdx];
-      const b = parseFen(START_FEN).board;
-      let last = null;
+      let g = parseFen(START_FEN), last = null;
       for (let i = 0; i < Math.min(count, op.moves.length); i++) {
-        const m = op.moves[i], f = sqToCoord(m.slice(0,2)), t = sqToCoord(m.slice(2,4));
-        b[t.r][t.c] = b[f.r][f.c]; b[f.r][f.c] = null; last = { from:f, to:t };
+        const u = op.moves[i];
+        const m = legalMoves(g).find(x => moveToUci(x) === u);
+        if (!m) break;
+        g = applyMove(g, m);
+        last = { from: m.from, to: m.to };
       }
-      opBoard = b; opLast = last;
+      opGame = g; opLast = last;
     }
-    function stepOpening(delta) {
-      const op = OPENINGS[opIdx];
-      opDrill = false;
+    function resetOpeningBoard() {
+      opPly = 0; opSel = null; opDrill = false;
       document.getElementById('drillBtn').textContent = 'Practicar vs Bot';
-      opPly = Math.max(0, Math.min(op.moves.length, opPly + delta));
-      applyOpeningMoves(opPly);
-      renderOpenings();
+      applyOpeningMoves(0);
+    }
+    function stepOpening(d) {
+      opDrill = false; document.getElementById('drillBtn').textContent = 'Practicar vs Bot';
+      opPly = Math.max(0, Math.min(OPENINGS[opIdx].moves.length, opPly + d));
+      applyOpeningMoves(opPly); renderOpenings();
     }
     function toggleOpeningDrill() {
-      opDrill = !opDrill;
-      opPly = 0; opSel = null;
-      applyOpeningMoves(0);
+      opDrill = !opDrill; opPly = 0; opSel = null; applyOpeningMoves(0);
       document.getElementById('drillBtn').textContent = opDrill ? 'Salir de práctica' : 'Practicar vs Bot';
-      const op = OPENINGS[opIdx];
-      document.getElementById('opDrillStatus').textContent = opDrill
-        ? `Práctica activa: juega ${op.color === 'w' ? 'blancas' : 'negras'} siguiendo la línea. El bot responderá.`
-        : 'Modo teoría activado.';
+      document.getElementById('opDrillStatus').textContent = opDrill ? 'Práctica activa: sigue la línea teórica.' : 'Modo teoría.';
       renderOpenings();
     }
     function renderOpenings() {
       const op = OPENINGS[opIdx];
-      const listEl = document.getElementById('openingList');
-      listEl.innerHTML = '';
+      const list = document.getElementById('openingList'); list.innerHTML = '';
       filteredOpenings().forEach(item => {
         const idx = OPENINGS.indexOf(item);
         const btn = document.createElement('button');
-        btn.textContent = `${item.color === 'w' ? '♔' : '♚'} ${item.name}`;
-        btn.className = `px-2.5 py-1 rounded text-xs font-bold ${idx === opIdx ? 'bg-[#739552] text-white' : 'bg-[#383530] text-stone-300'}`;
+        btn.textContent = `${item.color==='w'?'♔':'♚'} ${item.name}`;
+        btn.className = `px-2.5 py-1 rounded text-xs font-bold ${idx===opIdx?'bg-[#739552] text-white':'bg-[#383530] text-stone-300'}`;
         btn.onclick = () => { opIdx = idx; resetOpeningBoard(); renderOpenings(); };
-        listEl.appendChild(btn);
+        list.appendChild(btn);
       });
-      if (!opBoard) applyOpeningMoves(0);
       document.getElementById('opTitle').textContent = op.name;
       document.getElementById('opEloRange').textContent = `ELO ${op.minElo}–${op.maxElo}`;
       document.getElementById('opIdea').textContent = op.idea;
       document.getElementById('opPopular').textContent = op.popular;
       document.getElementById('opCounter').textContent = op.counter;
-
-      const nextMove = op.moves[opPly];
-      const arrows = !opDrill && nextMove ? [nextMove] : [];
-      createBoardHost(document.getElementById('openingBoardWrap'), {
-        board: opBoard,
-        selected: opSel,
-        last: opLast,
-        arrows,
+      const nextUci = !opDrill ? op.moves[opPly] : null;
+      drawBoard(document.getElementById('openingBoardWrap'), opGame, {
+        selected: opSel, last: opLast, arrow: nextUci,
         onClick: (r, c) => {
           if (!opDrill) return;
-          const expected = op.moves[opPly];
-          if (!expected) return;
+          const expected = op.moves[opPly]; if (!expected) return;
           if (!opSel) { opSel = { r, c }; renderOpenings(); return; }
-          const uci = FILES[opSel.c] + (8 - opSel.r) + FILES[c] + (8 - r);
-          if (uci === expected) {
-            opPly++;
-            applyOpeningMoves(opPly);
-            opSel = null;
-            if (op.moves[opPly] && ((op.color === 'w' && opPly % 2 === 1) || (op.color === 'b' && opPly % 2 === 0))) {
-              setTimeout(() => { opPly++; applyOpeningMoves(opPly); renderOpenings(); }, 250);
+          const uci = coordToSq(opSel.r, opSel.c) + coordToSq(r, c);
+          if (uci.startsWith(expected.slice(0, 4))) {
+            opPly++; applyOpeningMoves(opPly); opSel = null;
+            if (op.moves[opPly] && ((op.color==='w'&&opPly%2===1)||(op.color==='b'&&opPly%2===0))) {
+              setTimeout(() => { opPly++; applyOpeningMoves(opPly); renderOpenings(); }, 220);
             }
-            document.getElementById('opDrillStatus').textContent = opPly >= op.moves.length
-              ? '¡Línea completada! Bien jugado.'
-              : `Bien (${opPly}/${op.moves.length}). Sigue la teoría.`;
-          } else {
-            opSel = null;
-            document.getElementById('opDrillStatus').textContent = `No es la jugada teórica (${expected}). Revisa la flecha o intenta otra.`;
-          }
+            document.getElementById('opDrillStatus').textContent = opPly >= op.moves.length ? '¡Línea completada!' : `Bien (${opPly}/${op.moves.length}).`;
+          } else { opSel = null; document.getElementById('opDrillStatus').textContent = `No es la teórica (${expected}).`; }
           renderOpenings();
         }
       });
     }
 
     // --- PUZZLES ---
-    let pzPool = PUZZLES, pzIdx = 0, pzBoard = null, pzTurn = 'w', pzStep = 0, pzSel = null, pzLast = null;
+    let pzPool = PUZZLES, pzIdx = 0, pzGame = parseFen(START_FEN), pzStep = 0, pzSel = null, pzLast = null;
     function filterPuzzles() {
       const mode = document.getElementById('puzzleBand').value;
       const elo = state.account.puzzleElo;
       const band = mode === 'auto' ? (elo < 950 ? 'low' : elo < 1300 ? 'mid' : 'high') : mode;
       pzPool = PUZZLES.filter(p => p.band === band);
       if (!pzPool.length) pzPool = PUZZLES;
-      pzIdx = 0;
-      resetPuzzle();
+      pzIdx = 0; resetPuzzle();
     }
     function resetPuzzle() {
       const p = pzPool[pzIdx % pzPool.length];
-      const parsed = parseFen(p.fen);
-      pzBoard = parsed.board; pzTurn = parsed.turn; pzStep = 0; pzSel = null; pzLast = null;
+      pzGame = parseFen(p.fen); pzStep = 0; pzSel = null; pzLast = null;
       document.getElementById('pzTitle').textContent = p.title;
       document.getElementById('pzMeta').textContent = `Rating ${p.rating} • Tu ELO puzzles: ${state.account.puzzleElo}`;
       document.getElementById('pzPrompt').textContent = p.prompt;
@@ -543,20 +784,21 @@
     function nextPuzzle() { pzIdx = (pzIdx + 1) % pzPool.length; resetPuzzle(); }
     function drawPuzzle() {
       const p = pzPool[pzIdx % pzPool.length];
-      createBoardHost(document.getElementById('puzzleBoardWrap'), {
-        board: pzBoard, selected: pzSel, last: pzLast,
+      const legals = legalMoves(pzGame);
+      const hints = pzSel ? legals.filter(m => m.from.r===pzSel.r && m.from.c===pzSel.c).map(m => m.to) : [];
+      drawBoard(document.getElementById('puzzleBoardWrap'), pzGame, {
+        selected: pzSel, last: pzLast, hints,
         onClick: (r, c) => {
-          const piece = pzBoard[r][c];
-          if (!pzSel) { if (piece && piece.color === pzTurn) { pzSel = { r, c }; drawPuzzle(); } return; }
-          const uci = FILES[pzSel.c] + (8 - pzSel.r) + FILES[c] + (8 - r);
-          if (uci === p.sol[pzStep]) {
-            const t = sqToCoord(uci.slice(2,4));
-            pzBoard[t.r][t.c] = pzBoard[pzSel.r][pzSel.c]; pzBoard[pzSel.r][pzSel.c] = null;
-            pzLast = { from: pzSel, to: t }; pzSel = null; pzStep++;
+          if (!pzSel) { if (pzGame.board[r][c]?.color === pzGame.turn) { pzSel = { r, c }; drawPuzzle(); } return; }
+          const m = legals.find(x => x.from.r===pzSel.r && x.from.c===pzSel.c && x.to.r===r && x.to.c===c);
+          pzSel = null;
+          if (!m) { drawPuzzle(); return; }
+          if (moveToUci(m).startsWith(p.sol[pzStep])) {
+            pzGame = applyMove(pzGame, m); pzLast = { from: m.from, to: m.to }; pzStep++;
             state.account.streak++; state.account.puzzleElo += 15; saveState(); syncHeader();
             document.getElementById('pzFeedback').textContent = '¡Correcto! +15 ELO de puzzles.';
           } else {
-            pzSel = null; state.account.streak = 0; state.account.puzzleElo = Math.max(200, state.account.puzzleElo - 10); saveState(); syncHeader();
+            state.account.streak = 0; state.account.puzzleElo = Math.max(200, state.account.puzzleElo - 10); saveState(); syncHeader();
             document.getElementById('pzFeedback').textContent = 'Incorrecto (-10 ELO). Intenta de nuevo.';
           }
           drawPuzzle();
@@ -565,100 +807,128 @@
     }
 
     // --- RECREAR PARTIDA ---
-    let rpPly = 0, rpTimer = null;
+    let rpParsed = [], rpPly = 0, rpTimer = null;
     function initReplayUI() {
       const r = state.replay;
       document.getElementById('rpNameInput').value = r.name;
       document.getElementById('rpPlayersInput').value = r.players;
       document.getElementById('rpSetupSec').value = r.setupSec;
-      document.getElementById('rpMovesInput').value = r.moves.join(' ');
+      document.getElementById('rpMovesInput').value = r.pgn;
       document.getElementById('rpMatchName').textContent = r.name;
       document.getElementById('rpPlayers').textContent = r.players;
       const img = document.getElementById('rpPhotoPreview');
       if (r.photo) { img.src = r.photo; img.classList.remove('hidden'); } else img.classList.add('hidden');
-      rpPly = 0;
-      renderReplayBoard();
+      parseReplayPgn(r.pgn);
     }
     function loadReplayPhoto(ev) {
-      const f = ev.target.files?.[0];
-      if (!f) return;
+      const f = ev.target.files?.[0]; if (!f) return;
       const reader = new FileReader();
       reader.onload = () => { state.replay.photo = reader.result; saveState(); initReplayUI(); };
       reader.readAsDataURL(f);
+    }
+    function parseReplayPgn(pgnText) {
+      const clean = pgnText.replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ')
+        .replace(/\b(1-0|0-1|1\/2-1\/2|\*)\b/g, ' ').replace(/\d+\.(\.\.)?/g, ' ').trim();
+      const tokens = clean.split(/\s+/).filter(Boolean);
+      let g = parseFen(START_FEN);
+      rpParsed = [];
+      const warns = [];
+      for (const tok of tokens) {
+        const m = isValidUci(tok) ? legalMoves(g).find(x => moveToUci(x) === tok) : parseSanToken(g, tok);
+        if (!m) { warns.push(tok); continue; }
+        rpParsed.push({ san: tok, uci: moveToUci(m), from: m.from, to: m.to });
+        g = applyMove(g, m);
+      }
+      rpPly = 0;
+      document.getElementById('rpWarnings').textContent = warns.length ? `Omitidas: ${warns.join(', ')}` : 'Partida cargada sin errores.';
+      renderReplayBoard();
     }
     function applyReplayConfig() {
       state.replay.name = document.getElementById('rpNameInput').value.trim() || 'Partida';
       state.replay.players = document.getElementById('rpPlayersInput').value.trim() || 'Blancas vs Negras';
       state.replay.setupSec = Math.max(1, Math.min(15, Number(document.getElementById('rpSetupSec').value) || 3));
-      state.replay.moves = document.getElementById('rpMovesInput').value.trim().split(/\s+/).filter(Boolean);
-      saveState();
-      initReplayUI();
+      state.replay.pgn = document.getElementById('rpMovesInput').value;
+      saveState(); initReplayUI();
     }
     function startSetupAnimation() {
-      clearInterval(rpTimer);
-      rpPly = 0;
+      clearInterval(rpTimer); rpPly = 0;
       const totalMs = (state.replay.setupSec || 3) * 1000;
       const start = performance.now();
-      const fullBoard = parseFen(START_FEN).board;
-      const hidden = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => !fullBoard[r][c] || (r + c) % 2 === 1));
+      const full = parseFen(START_FEN);
+      const hidden = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => !full.board[r][c] || (r+c)%2===1));
       document.getElementById('rpPhaseLabel').textContent = 'Acomodando piezas...';
       rpTimer = setInterval(() => {
         const p = Math.min(1, (performance.now() - start) / totalMs);
-        document.getElementById('rpProgress').style.width = `${p * 100}%`;
-        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-          if (((r * 8 + c) / 64) <= p) hidden[r][c] = false;
-        }
-        createBoardHost(document.getElementById('replayBoardWrap'), { board: fullBoard, hiddenMap: hidden });
-        if (p >= 1) {
-          clearInterval(rpTimer);
-          document.getElementById('rpPhaseLabel').textContent = 'Tablero listo — usa flechas ← / →';
-          renderReplayBoard();
-        }
+        document.getElementById('rpProgress').style.width = `${p*100}%`;
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (((r*8+c)/64) <= p) hidden[r][c] = false;
+        drawBoard(document.getElementById('replayBoardWrap'), full, { hiddenMap: hidden });
+        if (p >= 1) { clearInterval(rpTimer); document.getElementById('rpPhaseLabel').textContent = 'Listo — usa ← / →'; renderReplayBoard(); }
       }, 60);
     }
-    function replayStep(d) {
-      rpPly = Math.max(0, Math.min(state.replay.moves.length, rpPly + d));
-      renderReplayBoard();
-    }
+    function replayStep(d) { rpPly = Math.max(0, Math.min(rpParsed.length, rpPly + d)); renderReplayBoard(); }
     function renderReplayBoard() {
-      const moves = state.replay.moves;
-      const b = parseFen(START_FEN).board;
-      let last = null;
+      let g = parseFen(START_FEN), last = null;
       for (let i = 0; i < rpPly; i++) {
-        const m = moves[i]; if (!m || m.length < 4) continue;
-        const f = sqToCoord(m.slice(0,2)), t = sqToCoord(m.slice(2,4));
-        b[t.r][t.c] = b[f.r][f.c]; b[f.r][f.c] = null; last = { from:f, to:t };
+        const m = legalMoves(g).find(x => moveToUci(x) === rpParsed[i].uci);
+        if (!m) break;
+        g = applyMove(g, m); last = { from: m.from, to: m.to };
       }
-      const nextUci = moves[rpPly];
-      createBoardHost(document.getElementById('replayBoardWrap'), { board: b, last, arrows: nextUci ? [nextUci] : [] });
-      document.getElementById('rpMoveCounter').textContent = `Jugada ${rpPly} / ${moves.length}`;
-      document.getElementById('rpProgress').style.width = `${moves.length ? (rpPly / moves.length) * 100 : 0}%`;
-      const list = document.getElementById('rpMoveList');
-      list.innerHTML = '';
-      moves.forEach((m, i) => {
+      const nextUci = rpParsed[rpPly]?.uci || null;
+      drawBoard(document.getElementById('replayBoardWrap'), g, { last, arrow: nextUci });
+      document.getElementById('rpMoveCounter').textContent = `Jugada ${rpPly} / ${rpParsed.length}`;
+      document.getElementById('rpProgress').style.width = `${rpParsed.length ? (rpPly/rpParsed.length)*100 : 0}%`;
+      const list = document.getElementById('rpMoveList'); list.innerHTML = '';
+      rpParsed.forEach((item, i) => {
         const tag = document.createElement('button');
-        tag.textContent = `${i + 1}. ${m}`;
+        tag.textContent = `${Math.floor(i/2)+1}${i%2===0?'.':'...'} ${item.san}`;
         tag.className = `px-2 py-1 rounded text-[11px] font-mono ${i < rpPly ? 'bg-[#739552] text-white' : 'bg-[#1c1a17] text-stone-400'}`;
         tag.onclick = () => { rpPly = i + 1; renderReplayBoard(); };
         list.appendChild(tag);
       });
     }
-
-    document.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', e => {
       if (document.getElementById('view-replay').classList.contains('hidden')) return;
       if (e.key === 'ArrowRight') replayStep(1);
       if (e.key === 'ArrowLeft') replayStep(-1);
     });
 
+    // --- BOT ---
+    let botGame = parseFen(START_FEN), botSel = null, botLast = null;
+    function resetBot() { botGame = parseFen(START_FEN); botSel = null; botLast = null; document.getElementById('botStatus').textContent = 'Tu turno (Blancas).'; renderBot(); }
+    function renderBot() {
+      const legals = legalMoves(botGame);
+      const hints = botSel ? legals.filter(m => m.from.r===botSel.r && m.from.c===botSel.c).map(m => m.to) : [];
+      drawBoard(document.getElementById('botBoardWrap'), botGame, {
+        selected: botSel, last: botLast, hints,
+        onClick: (r, c) => {
+          if (botGame.turn !== 'w' || !legals.length) return;
+          if (!botSel) { if (botGame.board[r][c]?.color === 'w') { botSel = { r, c }; renderBot(); } return; }
+          const chosen = legals.find(m => m.from.r===botSel.r && m.from.c===botSel.c && m.to.r===r && m.to.c===c);
+          botSel = null;
+          if (!chosen) { renderBot(); return; }
+          botGame = applyMove(botGame, chosen); botLast = { from: chosen.from, to: chosen.to }; renderBot();
+          setTimeout(() => {
+            const depth = Number(document.getElementById('botDepth').value) || 3;
+            const bm = bestMove(botGame, depth);
+            if (bm) { botGame = applyMove(botGame, bm); botLast = { from: bm.from, to: bm.to }; document.getElementById('botStatus').textContent = `Motor jugó ${moveToUci(bm)}. Tu turno.`; }
+            else document.getElementById('botStatus').textContent = 'Fin de partida.';
+            renderBot();
+          }, 120);
+        }
+      });
+    }
+
     // --- CUENTA ---
     function saveAccount() {
       state.account.username = (document.getElementById('accUsername').value || 'Invitado').trim().slice(0,20);
       state.account.elo = Math.max(200, Math.min(2800, Number(document.getElementById('accElo').value) || 800));
+      state.account.email = (document.getElementById('accEmail').value || '').trim();
       saveState(); syncHeader();
+      const m = document.getElementById('accMsg'); m.classList.remove('hidden'); setTimeout(() => m.classList.add('hidden'), 1500);
     }
     function exportData() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'leftchess-v2.json'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'leftchess-v4.json'; a.click();
     }
     function importData(ev) {
       const f = ev.target.files?.[0]; if (!f) return;
